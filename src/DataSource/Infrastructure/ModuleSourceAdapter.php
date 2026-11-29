@@ -14,7 +14,7 @@ use CeibaCms\DynamicModule\Domain\Entity\ModuleField;
 /**
  * A dynamic module as a data source `module:<slug>` (plan 07-A), generated from its definition. Private fields
  * (`isPublic: false`) are described as private and never leave it. A field named `slug` (else the id) gives the
- * record its public URL.
+ * record its public URL. With a publication field, unpublished records are left out of every query and URL.
  */
 final class ModuleSourceAdapter implements DataSourceAdapter
 {
@@ -51,7 +51,7 @@ final class ModuleSourceAdapter implements DataSourceAdapter
     public function fetch(DataQuery $query, QueryContext $context): array
     {
         $descriptor = $this->descriptor($context);
-        $result = $this->runner->run($this->module->tableName(), $query, $descriptor->searchableFields());
+        $result = $this->runner->run($this->module->tableName(), $query, $descriptor->searchableFields(), $this->publication());
 
         return ['items' => $this->labels->attach($result['items'], $descriptor), 'total' => $result['total']];
     }
@@ -59,7 +59,7 @@ final class ModuleSourceAdapter implements DataSourceAdapter
     public function findBySlug(string $slug, QueryContext $context): ?array
     {
         $descriptor = $this->descriptor($context);
-        $row = $this->runner->findBy($this->module->tableName(), (string) $descriptor->slugField, $slug);
+        $row = $this->runner->findBy($this->module->tableName(), (string) $descriptor->slugField, $slug, $this->publication());
 
         return $row === null ? null : $this->labels->attach([$row], $descriptor)[0];
     }
@@ -72,6 +72,14 @@ final class ModuleSourceAdapter implements DataSourceAdapter
         return new FieldDescriptor($field->name, $type, $field->label, nullable: !$field->required, public: $field->isPublic,
             searchable: $field->isSearchable && in_array($field->type, ['text', 'textarea', 'richtext'], true),
             options: $type === 'select' ? $options : [], relationSource: $type === 'relation' ? 'module:' . $field->relationTarget : null);
+    }
+
+    /** @return array{field: string, type: string}|null */
+    private function publication(): ?array
+    {
+        $field = $this->module->publicationField();
+
+        return $field === null ? null : ['field' => $field->name, 'type' => $field->type];
     }
 
     private function isPublicField(string $name): bool

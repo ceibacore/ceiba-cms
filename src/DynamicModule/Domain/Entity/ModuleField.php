@@ -5,6 +5,8 @@ namespace CeibaCms\DynamicModule\Domain\Entity;
 
 final class ModuleField
 {
+    public const PUBLICATION_TYPES = [ModuleFieldType::BOOLEAN, ModuleFieldType::DATE, ModuleFieldType::DATETIME];
+
     public function __construct(
         public readonly string  $name,
         public readonly string  $type,
@@ -17,6 +19,11 @@ final class ModuleField
         public readonly bool    $isSearchable = true,
         /** Plan 07: a private field never reaches the site (catalogue, queries, bindings). */
         public readonly bool    $isPublic = true,
+        /**
+         * The record is on the site only when this field says so: a boolean that is true, or a date/datetime that is set
+         * and not in the future. At most one per module (drafts and scheduled posts of a blog).
+         */
+        public readonly bool    $isPublication = false,
     ) {
         if (!preg_match('/^[a-z0-9_]+$/', $name)) {
             throw new \InvalidArgumentException("Field name '{$name}' must be snake_case (lowercase letters, numbers, and underscores).");
@@ -26,6 +33,9 @@ final class ModuleField
         }
         if ($type === ModuleFieldType::SELECT && empty($options)) {
             throw new \InvalidArgumentException("Field of type 'select' requires non-empty options array.");
+        }
+        if ($isPublication && !in_array($type, self::PUBLICATION_TYPES, true)) {
+            throw new \InvalidArgumentException("Publication field '{$name}' must be a boolean, date or datetime.");
         }
         if ($type === ModuleFieldType::RELATION && empty($relationTarget)) {
             throw new \InvalidArgumentException("Field of type 'relation' requires a non-empty relationTarget.");
@@ -45,6 +55,7 @@ final class ModuleField
             relationTarget: $data['relationTarget'] ?? null,
             isSearchable:   (bool) ($data['isSearchable'] ?? true),
             isPublic:       (bool) ($data['isPublic'] ?? true),
+            isPublication:  (bool) ($data['isPublication'] ?? false),
         );
     }
 
@@ -61,6 +72,7 @@ final class ModuleField
             'relationTarget' => $this->relationTarget,
             'isSearchable'   => $this->isSearchable,
             'isPublic'       => $this->isPublic,
+            'isPublication'  => $this->isPublication,
         ];
     }
 

@@ -14,32 +14,10 @@ Ceiba CMS es un motor de gestión de contenidos (CMS) headless y desacoplado, di
 
 ---
 
-## Índice de Documentación de Integración
+## Documentación
 
-Toda la documentación técnica del sistema, especificaciones de la API y guías de integración se ha consolidado en el directorio [`integration-documentation`](./integration-documentation). A continuación se muestra la estructura disponible:
-
-### 1. [Primeros Pasos (Getting Started)](./integration-documentation/01_getting_started)
-- **[Guía de Inicio Rápido](./integration-documentation/01_getting_started/quickstart.md)**: Configuración del entorno, base de datos de pruebas y ejecución de comandos CLI.
-- **[Estado de Implementación](./integration-documentation/01_getting_started/status.md)**: Bitácora completa y lista de chequeo de características implementadas y aprobadas en el core del sistema.
-
-### 2. [Arquitectura (Architecture)](./integration-documentation/02_architecture)
-- **[Visión General de la Arquitectura](./integration-documentation/02_architecture/overview.md)**: Capas del sistema, mapeo de módulos en código y convenciones de namespaces.
-- **[Arquitectura de VDOM y Renderizado Agnóstico](./integration-documentation/02_architecture/vdom_architecture.md)**: Desacoplamiento del core de layouts visuales como Bootstrap o Tailwind mediante un Virtual DOM semántico.
-- **[Motor de Arquitectura Dinámica V2](./integration-documentation/02_architecture/v2_dynamic_engine.md)**: Especificación detallada del motor de condiciones dinámicas y consultas avanzadas sobre la marcha.
-
-### 3. [Módulos Core (Core Modules)](./integration-documentation/03_core_modules)
-- **[Infraestructura de Soporte](./integration-documentation/03_core_modules/support_infrastructure.md)**: Excepciones personalizadas, validadores de entidades y clases helpers utilitarias.
-- **[Integración HTTP y CLI](./integration-documentation/03_core_modules/integration_http_cli.md)**: Enrutador del CMS, endpoints REST del API, controladores y consola de comandos CLI.
-- **[Componentes de Presentación](./integration-documentation/03_core_modules/presentation_components.md)**: Renderizador de menús de navegación con caché integrada, breadcrumbs, banners dinámicos y notificaciones flash.
-
-### 4. [Page Builder](./integration-documentation/04_page_builder)
-- **[Importador de HTML a Nodos VDOM](./integration-documentation/04_page_builder/html_importer.md)**: Motor de conversión stateless de cadenas HTML a JSON VDOM, sistema de caché de reglas y navegación con `DomHelper`.
-- **[Referencia Semántica de HTML](./integration-documentation/04_page_builder/html_semantic_reference.md)**: Catálogo y especificación de etiquetas HTML5 y directivas ARIA soportadas por el motor.
-
-### 5. [Módulos Dinámicos (Dynamic Modules)](./integration-documentation/05_dynamic_modules)
-- **[Creador de Módulos Dinámicos](./integration-documentation/05_dynamic_modules/dynamic_module_builder.md)**: Generación automática de esquemas de tablas físicas en tiempo de ejecución, controladores genéricos CRUD e integración de loops de datos.
-
----
+La guía de integración y la documentación técnica del módulo son internas del equipo de Ceiba y no se publican en
+este repositorio. Si integras el módulo en un sistema propio, solicítala al equipo de Ceiba.
 
 ## Contenedor y varias instancias en un proceso
 
@@ -56,6 +34,18 @@ workers de cola), debe soltarlo al terminar cada instancia:
 `CeibaCms\Support\Translation\TranslationServiceProvider` resuelve el repositorio de traducciones en cada carga: usa
 el binding `'ceiba-cms'` del host si existe (el contenedor que el host construye por aplicación o por request) y, si
 no, `CeibaCms::container()`. Los hosts que ya registran `'ceiba-cms'` no necesitan sobrescribir el provider.
+
+## Publicación de registros de módulos dinámicos
+
+Un módulo dinámico es una fuente de datos `module:<slug>`: sin más, todo registro no borrado es público (listados,
+página del registro, búsqueda y sitemap). Para tener borradores o publicaciones programadas, marca un campo de tipo
+`boolean`, `date` o `datetime` con `isPublication: true` (como máximo uno por módulo):
+
+```php
+['name' => 'published_at', 'type' => 'datetime', 'label' => 'Publicado el', 'isPublication' => true]
+```
+
+Un registro sale en el sitio solo si el booleano es verdadero, o si la fecha está puesta y no es futura.
 
 ## Ejecución de Pruebas
 

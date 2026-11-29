@@ -22,6 +22,21 @@ final class ModuleDefinition
                 throw new \InvalidArgumentException('All elements in fields array must be instances of ModuleField.');
             }
         }
+        if (count(array_filter($fields, fn (ModuleField $field) => $field->isPublication)) > 1) {
+            throw new \InvalidArgumentException('A module has at most one publication field.');
+        }
+    }
+
+    /** The field that decides whether a record is on the site (drafts, scheduled), or null when every record is. */
+    public function publicationField(): ?ModuleField
+    {
+        foreach ($this->fields as $field) {
+            if ($field->isPublication) {
+                return $field;
+            }
+        }
+
+        return null;
     }
 
     public function tableName(): string
