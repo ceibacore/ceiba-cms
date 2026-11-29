@@ -15,9 +15,8 @@ final class DynamicTableManager
     private function prefixedTable(string $table): string
     {
         $prefix = $this->db->getPrefix();
-        if (str_starts_with($table, $prefix)) {
-            return $table;
-        }
+        // ModuleDefinition returns a logical name, just like CeibaDB::query expects.
+        // Even when both names start with cms_, the connection prefix must be added.
         return $prefix . $table;
     }
 
