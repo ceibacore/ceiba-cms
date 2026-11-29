@@ -10,22 +10,17 @@ class TranslationServiceProvider extends BaseServiceProvider
     /**
      * Register the translation line loader.
      *
+     * The repository is resolved lazily on every load: from the host's 'ceiba-cms' binding when bound, otherwise
+     * from CeibaCms::container(). Nothing is captured at registration, so a new application instance in the same
+     * process (tests, Octane, queue workers) never reads through a previous instance's connection.
+     *
      * @return void
      */
     protected function registerLoader()
     {
         $this->app->singleton('translation.loader', function ($app) {
             $loader = new DatabaseTranslationLoader($app['files'], $app['path.lang']);
-            
-            try {
-                $cmsContainer = \CeibaCms\CeibaCms::container();
-                $translationRepo = $cmsContainer['repositories']['translation'] ?? null;
-                if ($translationRepo) {
-                    $loader->setTranslationRepository($translationRepo);
-                }
-            } catch (\Throwable $e) {
-                // Silently fallback if CMS is not booted yet
-            }
+            $loader->setTranslationRepositoryResolver(new TranslationRepositoryResolver($app));
 
             return $loader;
         });

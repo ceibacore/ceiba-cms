@@ -14,9 +14,24 @@ class DatabaseTranslationLoader extends FileLoader
      */
     protected ?TranslationRepositoryInterface $translationRepo = null;
 
+    /**
+     * Resolves the repository on every load (see TranslationRepositoryResolver); used when no fixed one is set.
+     *
+     * @var (callable(): ?TranslationRepositoryInterface)|null
+     */
+    protected $translationRepoResolver = null;
+
     public function setTranslationRepository(TranslationRepositoryInterface $translationRepo): void
     {
         $this->translationRepo = $translationRepo;
+    }
+
+    /**
+     * @param callable(): ?TranslationRepositoryInterface $resolver
+     */
+    public function setTranslationRepositoryResolver(callable $resolver): void
+    {
+        $this->translationRepoResolver = $resolver;
     }
 
     /**
@@ -37,8 +52,9 @@ class DatabaseTranslationLoader extends FileLoader
             return $fileTranslations;
         }
 
-        // If repo is not set, return file translations
-        if ($this->translationRepo === null) {
+        // If no repository is available, return file translations
+        $repository = $this->translationRepository();
+        if ($repository === null) {
             return $fileTranslations;
         }
 
@@ -46,8 +62,8 @@ class DatabaseTranslationLoader extends FileLoader
         $cacheKey = "locale.translations.{$locale}.{$group}";
 
         try {
-            $dbTranslations = Cache::rememberForever($cacheKey, function () use ($locale, $group) {
-                return $this->translationRepo->getTranslationsByLocaleAndGroup($locale, $group);
+            $dbTranslations = Cache::rememberForever($cacheKey, function () use ($repository, $locale, $group) {
+                return $repository->getTranslationsByLocaleAndGroup($locale, $group);
             });
         } catch (\Throwable) {
             return $fileTranslations;
@@ -55,5 +71,21 @@ class DatabaseTranslationLoader extends FileLoader
 
         // 3. Merge (DB values override static file values)
         return array_merge($fileTranslations, is_array($dbTranslations) ? $dbTranslations : []);
+    }
+
+    protected function translationRepository(): ?TranslationRepositoryInterface
+    {
+        if ($this->translationRepo !== null) {
+            return $this->translationRepo;
+        }
+        if ($this->translationRepoResolver === null) {
+            return null;
+        }
+
+        try {
+            return ($this->translationRepoResolver)();
+        } catch (\Throwable) {
+            return null; // CMS not configured yet: fall back to the static files
+        }
     }
 }
