@@ -35,6 +35,18 @@ workers de cola), debe soltarlo al terminar cada instancia:
 el binding `'ceiba-cms'` del host si existe (el contenedor que el host construye por aplicación o por request) y, si
 no, `CeibaCms::container()`. Los hosts que ya registran `'ceiba-cms'` no necesitan sobrescribir el provider.
 
+## Publicación de registros de módulos dinámicos
+
+Un módulo dinámico es una fuente de datos `module:<slug>`: sin más, todo registro no borrado es público (listados,
+página del registro, búsqueda y sitemap). Para tener borradores o publicaciones programadas, marca un campo de tipo
+`boolean`, `date` o `datetime` con `isPublication: true` (como máximo uno por módulo):
+
+```php
+['name' => 'published_at', 'type' => 'datetime', 'label' => 'Publicado el', 'isPublication' => true]
+```
+
+Un registro sale en el sitio solo si el booleano es verdadero, o si la fecha está puesta y no es futura.
+
 ## Ejecución de Pruebas
 
 Para asegurar la estabilidad del sistema tras cualquier cambio en la infraestructura, ejecuta la suite de pruebas unitarias y de integración de PHPUnit:
