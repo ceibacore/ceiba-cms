@@ -55,7 +55,7 @@ class NavigationPublishingTest extends TestCase
         $nav->saveDraft(['v' => 1, 'main' => [], 'footer' => []]);
         $this->assertTrue($nav->get()['dirty']);
         $this->assertCount(5, $nav->published()['doc']['main'], 'The website keeps the published version');
-        $this->assertSame(['home', 'courses', 'my'], array_column($nav->reset()['main'], 'id'));
+        $this->assertSame(['home', 'courses', 'store', 'my'], array_column($nav->reset()['main'], 'id'));
     }
 
     public function testTheWebsiteShowsOnlyWhatThisVisitorMaySee(): void
@@ -94,5 +94,11 @@ class NavigationPublishingTest extends TestCase
         $this->assertSame('', $export['nav']['items'][1]['url'], 'A dropdown has no link of its own');
         $this->assertSame('http://academia.test/priv', $export['footer']['columns'][0]['items'][0]['url']);
         $this->assertSame(1, $export['footer']['v']);
+    }
+
+    public function testAnEmptyFooterDrawsNothing(): void
+    {
+        $doc = (new ManageNavigation($this->settings()))->get()['draft'];
+        $this->assertSame('', (new NavigationWebRenderer('es', false))->footer($doc), 'No gap in the layout footer before the academy fills it');
     }
 }
