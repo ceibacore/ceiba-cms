@@ -88,6 +88,7 @@ return [
     'conditionEngine'     => $conditionEngine,
     'dataSources'         => $dataSources,
     'pageBuilderMetadataService' => $pageBuilderMetadataService,
+    'navigation' => $manageNavigation,
     'useCases' => [
         'getSiteDesign' => $getSiteDesign,
         'saveSiteDesignDraft' => $saveSiteDesignDraft,

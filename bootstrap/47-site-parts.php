@@ -19,8 +19,14 @@ foreach ([
 $hostRoutes            = new \CeibaCms\SitePart\Application\HostRoutes();
 $sitePartStore         = new \CeibaCms\SitePart\Infrastructure\SitePartStore($db, $siteId);
 $assembleSitePage      = new \CeibaCms\SitePart\Application\AssembleSitePage($pageAssembler, $sitePartStore,
-    static function (string $slug) use ($getNavbar): string {
+    static function (string $slug, ?\CeibaCms\SitePart\Domain\RenderContext $request = null) use ($getNavbar, $manageNavigation): string {
         try {
+            // The published site navigation (AP-10) draws the main menu and the footer columns; other slugs keep menus.
+            $published = in_array($slug, ['main', 'main-menu', 'footer'], true) ? $manageNavigation->published() : null;
+            if ($published !== null) {
+                $renderer = new \CeibaCms\Navigation\Presentation\NavigationWebRenderer($request?->locale ?? 'es', $request?->hasSession ?? false);
+                return $slug === 'footer' ? $renderer->footer($published['doc']) : $renderer->main($published['doc']);
+            }
             return (string) $getNavbar->execute($slug);
         } catch (\Throwable) {
             return '';
