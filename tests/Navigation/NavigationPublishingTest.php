@@ -5,6 +5,7 @@ namespace CeibaCms\Tests\Navigation;
 
 use CeibaCms\Navigation\Application\ExportNavigation;
 use CeibaCms\Navigation\Application\ManageNavigation;
+use CeibaCms\Navigation\Domain\NavigationDocument;
 use CeibaCms\Navigation\Presentation\NavigationWebRenderer;
 use CeibaCms\Settings\Domain\Repository\SettingsRepositoryInterface;
 use PHPUnit\Framework\TestCase;
@@ -98,7 +99,16 @@ class NavigationPublishingTest extends TestCase
 
     public function testAnEmptyFooterDrawsNothing(): void
     {
+        $doc = NavigationDocument::normalize(['v' => NavigationDocument::VERSION, 'main' => [], 'footer' => []]);
+        $this->assertSame('', (new NavigationWebRenderer('es', false))->footer($doc), 'No gap in the layout footer when the owner empties it');
+    }
+
+    public function testANewAcademyDrawsTheFooterTemplateWithoutHiddenColumns(): void
+    {
         $doc = (new ManageNavigation($this->settings()))->get()['draft'];
-        $this->assertSame('', (new NavigationWebRenderer('es', false))->footer($doc), 'No gap in the layout footer before the academy fills it');
+        $guest = (new NavigationWebRenderer('es', false))->footer($doc);
+        $this->assertStringContainsString('Academia', $guest);
+        $this->assertStringNotContainsString('Mi cuenta', $guest, 'A column with only signed-in links is hidden from guests');
+        $this->assertStringContainsString('Mi cuenta', (new NavigationWebRenderer('es', true))->footer($doc));
     }
 }

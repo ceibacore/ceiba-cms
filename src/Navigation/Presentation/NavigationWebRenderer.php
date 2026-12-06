@@ -40,6 +40,9 @@ final class NavigationWebRenderer
         foreach ($f['columns'] as $column) {
             $links = implode('', array_map(fn (array $i) => '<li>' . $this->link($i, 'cms-footer-link text-reset') . '</li>',
                 $this->visible($column['items'])));
+            if ($links === '') {
+                continue; // A column whose links are all hidden for this visitor (e.g. "My account" for a guest).
+            }
             $cols .= '<div class="col-6 col-md"><h2 class="h6 cms-footer-title">' . $this->e($this->text($column['title']))
                 . '</h2><ul class="list-unstyled">' . $links . '</ul></div>';
         }
