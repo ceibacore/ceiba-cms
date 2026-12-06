@@ -36,7 +36,7 @@ final class NavigationDocument
         return $doc;
     }
 
-    /** A new academy's navigation: home, the Moodle catalogue and, signed in, the learner's courses. */
+    /** A new academy's navigation: home, the Moodle catalogue, the store and, signed in, the learner's courses. */
     public static function defaults(): array
     {
         $item = fn (string $id, string $es, string $en, string $kind, string $value, string $icon, string $visibility = 'all') => [
@@ -47,6 +47,7 @@ final class NavigationDocument
         return self::normalize(['v' => self::VERSION, 'main' => [
             $item('home', 'Inicio', 'Home', 'page', '/', 'home'),
             $item('courses', 'Cursos', 'Courses', 'moodle', 'courses', 'courses'),
+            $item('store', 'Tienda', 'Store', 'store', '', 'cart'),
             $item('my', 'Mis cursos', 'My courses', 'moodle', 'my', 'graduation', 'auth'),
         ], 'footer' => []]);
     }

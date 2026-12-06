@@ -55,7 +55,7 @@ class NavigationPublishingTest extends TestCase
         $nav->saveDraft(['v' => 1, 'main' => [], 'footer' => []]);
         $this->assertTrue($nav->get()['dirty']);
         $this->assertCount(5, $nav->published()['doc']['main'], 'The website keeps the published version');
-        $this->assertSame(['home', 'courses', 'my'], array_column($nav->reset()['main'], 'id'));
+        $this->assertSame(['home', 'courses', 'store', 'my'], array_column($nav->reset()['main'], 'id'));
     }
 
     public function testTheWebsiteShowsOnlyWhatThisVisitorMaySee(): void
