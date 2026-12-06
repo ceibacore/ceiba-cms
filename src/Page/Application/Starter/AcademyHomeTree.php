@@ -6,14 +6,17 @@ namespace CeibaCms\Page\Application\Starter;
 use InvalidArgumentException;
 
 /**
- * Editable starter home of a new academy (hero, benefits, call to action) as an ordinary page tree of core
- * components. Brand colours go in node styles, so the page looks like the academy before the owner edits it.
+ * Editable starter home of a new academy (under-construction notice, hero, benefits, call to action) as an ordinary
+ * page tree of core components. Brand colours go in node styles, so the page looks like the academy before the owner
+ * edits it. The notice is a normal block: the owner deletes it in the editor when the site is ready.
  */
 final class AcademyHomeTree
 {
     private const HEX = '/^#[0-9a-fA-F]{6}$/';
     private const SURFACE = '#F4F6F9';
     private const TEXT = '#253145';
+    /** Id of the under-construction notice, the first block of the starter home. */
+    public const NOTICE = 'ah-notice';
 
     /**
      * @param array{name: string, tagline?: string, locale?: string, coursesUrl: string, loginUrl: string,
@@ -30,7 +33,16 @@ final class AcademyHomeTree
         $c = AcademyHomeCopy::for($v['locale'] ?? 'es');
         $tagline = trim((string) ($v['tagline'] ?? '')) ?: $c['tagline'];
 
-        return [self::hero($v, $c, $tagline), self::benefits($c), self::cta($v, $c)];
+        return [self::notice($v, $c), self::hero($v, $c, $tagline), self::benefits($c), self::cta($v, $c)];
+    }
+
+    /** @return array<string, mixed> */
+    private static function notice(array $v, array $c): array
+    {
+        return self::node(self::NOTICE, 'container', ['fluid' => true, 'class' => 'text-center'], [
+            self::node('ah-notice-title', 'text', ['tag' => 'p', 'content' => $c['notice'], 'class' => 'fw-bold mb-1']),
+            self::node('ah-notice-text', 'text', ['tag' => 'p', 'content' => $c['notice_text'], 'class' => 'small mb-0']),
+        ], ['backgroundColor' => $v['accent'], 'color' => $v['onAccent'], 'paddingBlock' => '12px', 'paddingInline' => '16px']);
     }
 
     /** @return array<string, mixed> */

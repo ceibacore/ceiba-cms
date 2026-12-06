@@ -33,6 +33,9 @@ class AcademyHomeTreeTest extends TestCase
         $this->assertStringContainsString('#043927', $json);
         $this->assertStringContainsString('Code Academy', $json);
         $this->assertStringContainsString('Explorar cursos', $json);
+        $this->assertSame(AcademyHomeTree::NOTICE, $tree[0]['_id'], 'the default home opens with the under-construction notice');
+        $this->assertSame('Sitio en construcción', $tree[0]['children'][0]['props']['content']);
+        $this->assertStringNotContainsString('LMS', $json);
     }
 
     public function testLanguageTaglineAndColourValidation(): void
