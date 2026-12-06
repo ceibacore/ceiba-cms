@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CeibaCms\Support\Validators;
 
+use CeibaCms\Menu\Domain\SafeMenuUrl;
 use CeibaCms\Support\Exceptions\InvalidMenuException;
 
 class MenuValidator
@@ -37,9 +38,23 @@ class MenuValidator
             throw new InvalidMenuException('Menu item URL must be a string');
         }
 
+        self::validateUrl($data['url'] ?? null);
+
         // Target debe ser válido si está presente
         if (isset($data['target']) && !in_array($data['target'], ['_self', '_blank', '_parent', '_top'], true)) {
             throw new InvalidMenuException('Menu item target must be _self, _blank, _parent, or _top');
+        }
+    }
+
+    /**
+     * Only http(s), mailto:, tel:, /relative and #anchor links (no javascript:, data:, vbscript:).
+     *
+     * @throws InvalidMenuException
+     */
+    public static function validateUrl(mixed $url): void
+    {
+        if ($url !== null && $url !== '' && (!is_string($url) || !SafeMenuUrl::isAllowed($url))) {
+            throw InvalidMenuException::unsafeUrl();
         }
     }
 

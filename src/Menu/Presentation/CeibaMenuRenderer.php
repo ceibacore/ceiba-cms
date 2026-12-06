@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace CeibaCms\Menu\Presentation;
 
+use CeibaCms\Menu\Domain\SafeMenuUrl;
+
 /**
  * Renders menu tree as Bootstrap 5 navbar HTML.
  * Handles dropdowns, mega menus, and accessibility attributes.
@@ -52,7 +54,7 @@ final class CeibaMenuRenderer
 
     private function renderLink(array $item, bool $isDropdown): string
     {
-        $url = htmlspecialchars($item['url'] ?? '#');
+        $url = htmlspecialchars(SafeMenuUrl::sanitize($item['url'] ?? null));
         $label = htmlspecialchars($item['label'] ?? '');
         $classes = ['nav-link'];
         if ($isDropdown) $classes[] = 'dropdown-toggle';
@@ -84,7 +86,7 @@ final class CeibaMenuRenderer
 
     private function renderDropdownItem(array $item): string
     {
-        $url = htmlspecialchars($item['url'] ?? '#');
+        $url = htmlspecialchars(SafeMenuUrl::sanitize($item['url'] ?? null));
         $label = htmlspecialchars($item['label'] ?? '');
         $classes = [];
         if ($this->isActive($item)) $classes[] = 'active';
@@ -133,7 +135,7 @@ final class CeibaMenuRenderer
 
     private function renderMegaLink(array $link): string
     {
-        $url = htmlspecialchars($link['url'] ?? '#');
+        $url = htmlspecialchars(SafeMenuUrl::sanitize($link['url'] ?? null));
         $label = htmlspecialchars($link['label'] ?? '');
         $classes = ['dropdown-item'];
         if ($link['is_featured'] ?? false) $classes[] = 'fw-bold';
