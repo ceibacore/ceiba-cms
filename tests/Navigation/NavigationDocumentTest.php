@@ -27,6 +27,16 @@ class NavigationDocumentTest extends TestCase
         $this->assertSame('auth', $doc['main'][3]['visibility']);
     }
 
+    public function testDefaultsCarryTheFooterTemplate(): void
+    {
+        $footer = NavigationDocument::defaults()['footer'];
+        $this->assertSame(['footer-academy', 'footer-account'], array_column($footer['columns'], 'id'));
+        $this->assertSame(['footer-home', 'footer-courses', 'footer-store'], array_column($footer['columns'][0]['items'], 'id'));
+        $this->assertSame(['auth', 'auth'], array_column($footer['columns'][1]['items'], 'visibility'));
+        $this->assertSame(['email' => '', 'phone' => '', 'address' => ''], $footer['contact']);
+        $this->assertSame('', $footer['copyright']);
+    }
+
     public static function invalid(): array
     {
         $kids = array_map(fn (int $i) => self::item("c{$i}"), range(1, 11));

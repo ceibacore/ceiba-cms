@@ -36,7 +36,12 @@ final class NavigationDocument
         return $doc;
     }
 
-    /** A new academy's navigation: home, the Moodle catalogue, the store and, signed in, the learner's courses. */
+    /**
+     * A new academy's navigation: home, the Moodle catalogue, the store and, signed in, the learner's courses; and the
+     * footer template (plan-identidad-academia ID-06) the owner edits in Navigation like any other item. Contact,
+     * legal text and copyright start empty: the host fills the owner's email, and an empty copyright draws
+     * "© {year} {academy}".
+     */
     public static function defaults(): array
     {
         $item = fn (string $id, string $es, string $en, string $kind, string $value, string $icon, string $visibility = 'all') => [
@@ -49,7 +54,19 @@ final class NavigationDocument
             $item('courses', 'Cursos', 'Courses', 'moodle', 'courses', 'courses'),
             $item('store', 'Tienda', 'Store', 'store', '', 'cart'),
             $item('my', 'Mis cursos', 'My courses', 'moodle', 'my', 'graduation', 'auth'),
-        ], 'footer' => []]);
+        ], 'footer' => [
+            'columns' => [
+                ['id' => 'footer-academy', 'title' => ['es' => 'Academia', 'en' => 'Academy'], 'items' => [
+                    $item('footer-home', 'Inicio', 'Home', 'page', '/', 'home'),
+                    $item('footer-courses', 'Cursos', 'Courses', 'moodle', 'courses', 'courses'),
+                    $item('footer-store', 'Tienda', 'Store', 'store', '', 'cart'),
+                ]],
+                ['id' => 'footer-account', 'title' => ['es' => 'Mi cuenta', 'en' => 'My account'], 'items' => [
+                    $item('footer-my', 'Mis cursos', 'My courses', 'moodle', 'my', 'graduation', 'auth'),
+                    $item('footer-calendar', 'Calendario', 'Calendar', 'moodle', 'calendar', 'calendar', 'auth'),
+                ]],
+            ],
+        ]]);
     }
 
     private static function assertUniqueIds(array $doc): void
