@@ -9,7 +9,8 @@ use CeibaCms\Navigation\Domain\NavigationIcons;
 /**
  * Draws the published navigation on the website (Bootstrap 5): the main menu for the site_menu component (slug
  * `main`) and the footer link columns (slug `footer`). Moodle-only links and those hidden for this visitor are left
- * out; every text is escaped and every href passes the safe-URL rule again.
+ * out; every text is escaped and every href passes the safe-URL rule again. Footer links take the footer's text colour
+ * (text-reset), so they read on the default dark layout footer and on light ones.
  */
 final class NavigationWebRenderer
 {
@@ -37,22 +38,25 @@ final class NavigationWebRenderer
         $f = $doc['footer'];
         $cols = '';
         foreach ($f['columns'] as $column) {
-            $links = implode('', array_map(fn (array $i) => '<li>' . $this->link($i, 'cms-footer-link') . '</li>',
+            $links = implode('', array_map(fn (array $i) => '<li>' . $this->link($i, 'cms-footer-link text-reset') . '</li>',
                 $this->visible($column['items'])));
             $cols .= '<div class="col-6 col-md"><h2 class="h6 cms-footer-title">' . $this->e($this->text($column['title']))
                 . '</h2><ul class="list-unstyled">' . $links . '</ul></div>';
         }
-        $socials = implode(' ', array_map(fn (array $s) => '<a class="cms-footer-social" href="' . $this->e($s['url'])
+        $socials = implode(' ', array_map(fn (array $s) => '<a class="cms-footer-social text-reset" href="' . $this->e($s['url'])
             . '" rel="noopener" target="_blank" aria-label="' . $this->e(ucfirst($s['network'])) . '"><i class="bi bi-'
             . $this->e($s['network'] === 'x' ? 'twitter-x' : $s['network']) . '" aria-hidden="true"></i></a>', $f['socials']));
         $contact = array_filter([
-            $f['contact']['email'] !== '' ? '<a href="mailto:' . $this->e($f['contact']['email']) . '">' . $this->e($f['contact']['email']) . '</a>' : '',
-            $f['contact']['phone'] !== '' ? '<a href="tel:' . $this->e(preg_replace('/[^+0-9]/', '', $f['contact']['phone'])) . '">' . $this->e($f['contact']['phone']) . '</a>' : '',
+            $f['contact']['email'] !== '' ? '<a class="text-reset" href="mailto:' . $this->e($f['contact']['email']) . '">' . $this->e($f['contact']['email']) . '</a>' : '',
+            $f['contact']['phone'] !== '' ? '<a class="text-reset" href="tel:' . $this->e(preg_replace('/[^+0-9]/', '', $f['contact']['phone'])) . '">' . $this->e($f['contact']['phone']) . '</a>' : '',
             $this->e($f['contact']['address']),
         ]);
         $copyright = str_replace('{year}', date('Y'), $f['copyright']);
 
-        return '<div class="cms-footer-links">'
+        if ($cols === '' && $contact === [] && $socials === '' && $f['legal'] === '' && $copyright === '') {
+            return '';
+        }
+        return '<div class="cms-footer-links mb-3">'
             . ($cols !== '' ? '<div class="row g-4">' . $cols . '</div>' : '')
             . ($contact !== [] || $socials !== '' ? '<div class="cms-footer-meta d-flex flex-wrap justify-content-between gap-3">'
                 . '<span>' . implode(' · ', $contact) . '</span><span>' . $socials . '</span></div>' : '')

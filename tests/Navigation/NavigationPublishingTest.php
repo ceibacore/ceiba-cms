@@ -95,4 +95,10 @@ class NavigationPublishingTest extends TestCase
         $this->assertSame('http://academia.test/priv', $export['footer']['columns'][0]['items'][0]['url']);
         $this->assertSame(1, $export['footer']['v']);
     }
+
+    public function testAnEmptyFooterDrawsNothing(): void
+    {
+        $doc = (new ManageNavigation($this->settings()))->get()['draft'];
+        $this->assertSame('', (new NavigationWebRenderer('es', false))->footer($doc), 'No gap in the layout footer before the academy fills it');
+    }
 }
