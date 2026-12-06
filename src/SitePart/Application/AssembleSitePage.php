@@ -18,7 +18,7 @@ use CeibaCms\SitePart\Infrastructure\SitePartStore;
  */
 final class AssembleSitePage
 {
-    /** @param (\Closure(string): string)|null $siteMenu menu slug => navigation markup, for the site_menu component */
+    /** @param (\Closure(string, RenderContext): string)|null $siteMenu (menu slug, request) => navigation markup, for site_menu */
     public function __construct(
         private readonly PageAssembler $assembler,
         private readonly SitePartStore $store,
@@ -40,7 +40,9 @@ final class AssembleSitePage
         $header = $resolution->part(SitePartKind::HEADER);
         $footer = $resolution->part(SitePartKind::FOOTER);
         // Views get the menu renderer through the context, never through props (a document cannot inject markup).
-        $context = $this->siteMenu === null ? $context : ['siteMenu' => $this->siteMenu] + $context;
+        // The request goes with it: the navigation depends on the visitor's session and language.
+        $menu = $this->siteMenu;
+        $context = $menu === null ? $context : ['siteMenu' => static fn (string $slug): string => $menu($slug, $request)] + $context;
         $assembled = $this->assembler->assemble($tree, $page, $request->hasSession, $design, $context,
             $footer !== null ? $footer->tree : $layoutFooter, $header?->tree ?? []);
         return ['html' => $assembled['html'], 'header' => $header === null ? null : $assembled['header'],
