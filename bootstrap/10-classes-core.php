@@ -62,6 +62,8 @@ require_once dirname(__DIR__) . '/src/Menu/Application/SaveLogo.php';
 require_once dirname(__DIR__) . '/src/Page/Application/GetPageBySlug.php';
 require_once dirname(__DIR__) . '/src/Page/Application/GetPageById.php';
 require_once dirname(__DIR__) . '/src/Page/Application/CreatePage.php';
+require_once dirname(__DIR__) . '/src/Page/Application/Starter/AcademyHomeCopy.php';
+require_once dirname(__DIR__) . '/src/Page/Application/Starter/AcademyHomeTree.php';
 require_once dirname(__DIR__) . '/src/Page/Application/UpdatePage.php';
 require_once dirname(__DIR__) . '/src/Page/Application/SavePageDraft.php';
 require_once dirname(__DIR__) . '/src/Page/Application/PageRevisionConflict.php';
