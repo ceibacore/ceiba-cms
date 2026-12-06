@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace CeibaCms\Menu\Presentation;
 
+use CeibaCms\Support\Infrastructure\SharedDirectory;
+
 /**
  * File-based cache for menu data and rendered HTML.
  * Stores cache in storage/cache/menus/ directory.
@@ -13,9 +15,7 @@ final class CeibaMenuCache
     public function __construct(string $basePath = __DIR__ . '/../../..', private readonly int $ttl = 3600)
     {
         $this->cacheDir = $basePath . '/storage/cache/menus';
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir, 0755, true);
-        }
+        SharedDirectory::ensure($this->cacheDir);
     }
 
     public function get(string $key): ?array
@@ -45,6 +45,7 @@ final class CeibaMenuCache
         if ($tmpFile) {
             try {
                 file_put_contents($tmpFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                SharedDirectory::shareFile($tmpFile); // tempnam() creates 0600: the other user could not read it
                 rename($tmpFile, $file);
             } catch (\Exception $e) {
                 if (file_exists($tmpFile)) {
@@ -81,6 +82,7 @@ final class CeibaMenuCache
         if ($tmpFile) {
             try {
                 file_put_contents($tmpFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                SharedDirectory::shareFile($tmpFile); // tempnam() creates 0600: the other user could not read it
                 rename($tmpFile, $file);
             } catch (\Exception $e) {
                 if (file_exists($tmpFile)) {

@@ -6,6 +6,7 @@ namespace CeibaCms\PageBuilder\Infrastructure;
 use InvalidArgumentException;
 use CeibaCms\PageBuilder\Domain\Contract\MediaStorage;
 use CeibaCms\PageBuilder\Domain\Document\HostContext;
+use CeibaCms\Support\Infrastructure\SharedDirectory;
 use RuntimeException;
 
 final class LocalMediaStorage implements MediaStorage
@@ -18,9 +19,7 @@ final class LocalMediaStorage implements MediaStorage
             throw new InvalidArgumentException('Stream must be a valid resource');
         }
         $siteDir = $this->resolveSiteDirectory($context->siteId);
-        if (!is_dir($siteDir) && !mkdir($siteDir, 0755, true) && !is_dir($siteDir)) {
-            throw new RuntimeException("Unable to create site directory: {$siteDir}");
-        }
+        SharedDirectory::ensure($siteDir);
 
         $extension = $this->guessExtension($mimeType);
         $filename = bin2hex(random_bytes(16)) . ($extension !== '' ? '.' . $extension : '');
@@ -32,6 +31,7 @@ final class LocalMediaStorage implements MediaStorage
         }
         stream_copy_to_stream($stream, $target);
         fclose($target);
+        SharedDirectory::shareFile($destination);
 
         return $filename;
     }
