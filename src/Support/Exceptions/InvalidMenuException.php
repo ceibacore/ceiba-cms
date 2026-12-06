@@ -18,6 +18,11 @@ class InvalidMenuException extends Exception
         return new self('Menu item URL is required');
     }
 
+    public static function unsafeUrl(): self
+    {
+        return new self('Menu item URL must be http(s), mailto:, tel:, a /relative path or a #anchor');
+    }
+
     public static function invalidType(string $type): self
     {
         $valid = ['link', 'dropdown', 'mega', 'button', 'divider'];

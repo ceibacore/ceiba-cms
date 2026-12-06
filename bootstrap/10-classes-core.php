@@ -42,6 +42,7 @@ require_once dirname(__DIR__) . '/database/factories/UserFactory.php';
 
 // ── Domain Ports ─────────────────────────────────────────────────────────────
 require_once dirname(__DIR__) . '/src/Menu/Domain/Repository/MenuRepositoryInterface.php';
+require_once dirname(__DIR__) . '/src/Menu/Domain/SafeMenuUrl.php';
 require_once dirname(__DIR__) . '/src/Page/Domain/Repository/PageRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Page/Domain/Repository/AdministrativePageReaderInterface.php';
 require_once dirname(__DIR__) . '/src/Seo/Domain/Repository/SeoRepositoryInterface.php';
