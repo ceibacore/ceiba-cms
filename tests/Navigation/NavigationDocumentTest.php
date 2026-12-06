@@ -5,6 +5,7 @@ namespace CeibaCms\Tests\Navigation;
 
 use CeibaCms\Navigation\Domain\InvalidNavigation;
 use CeibaCms\Navigation\Domain\NavigationDocument;
+use CeibaCms\Navigation\Domain\NavigationLinks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -21,8 +22,9 @@ class NavigationDocumentTest extends TestCase
     {
         $doc = NavigationDocument::defaults();
         $this->assertSame($doc, NavigationDocument::normalize($doc));
-        $this->assertSame(['home', 'courses', 'my'], array_column($doc['main'], 'id'));
-        $this->assertSame('auth', $doc['main'][2]['visibility']);
+        $this->assertSame(['home', 'courses', 'store', 'my'], array_column($doc['main'], 'id'));
+        $this->assertSame(['kind' => 'store', 'value' => ''], $doc['main'][2]['link']);
+        $this->assertSame('auth', $doc['main'][3]['visibility']);
     }
 
     public static function invalid(): array
@@ -69,5 +71,15 @@ class NavigationDocumentTest extends TestCase
         $this->assertSame(['kind' => 'none', 'value' => ''], $doc['main'][0]['link']);
         $this->assertArrayNotHasKey('extra', $doc);
         $this->assertSame(['columns' => [], 'socials' => [], 'contact' => ['email' => '', 'phone' => '', 'address' => ''], 'legal' => '', 'copyright' => ''], $doc['footer']);
+    }
+
+    public function testTheStoreLinkIsTheAcademyMarketplaceOnBothSides(): void
+    {
+        $doc = NavigationDocument::normalize(['v' => 1, 'main' => [self::item('tienda', ['link' => ['kind' => 'store', 'value' => '//evil.test']])]]);
+        $this->assertSame(['kind' => 'store', 'value' => ''], $doc['main'][0]['link'], 'Any value is dropped: the target is fixed');
+
+        $links = new NavigationLinks('http://academia.test/', 'http://academia.test/academy');
+        $this->assertSame('/marketplace', $links->href($doc['main'][0]['link'], false));
+        $this->assertSame('http://academia.test/marketplace', $links->href($doc['main'][0]['link'], true));
     }
 }

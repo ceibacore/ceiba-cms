@@ -79,13 +79,14 @@ final class NavigationItem
             'page' => (bool) preg_match(self::PAGE, $value),
             'moodle' => in_array($value, self::MOODLE_AREAS, true) || (bool) preg_match('/^category:[1-9]\d{0,9}$/', $value),
             'url' => SafeMenuUrl::isAllowed($value) && strlen($value) <= 500,
+            'store' => true,
             'none' => $hasChildren,
             default => false,
         };
         if (!$valid) {
             throw new InvalidNavigation($path, $kind === 'none' ? 'DROPDOWN_NEEDS_CHILDREN' : 'INVALID_LINK');
         }
-        return ['kind' => $kind, 'value' => $kind === 'none' ? '' : $value];
+        return ['kind' => $kind, 'value' => in_array($kind, ['none', 'store'], true) ? '' : $value];
     }
 
     private static function oneOf(mixed $value, array $allowed, string $path): string

@@ -10,7 +10,7 @@ class PageLayoutsSeeder extends CmsSeeder
 {
     public function run(): void
     {
-        // ── Default footer tree (copyright bar) ────────────────────────────────
+        // ── Default footer tree (academy footer + copyright bar) ────────────────────────────────
         $defaultFooter = [
             [
                 'id'       => 'footer_container',
@@ -18,6 +18,14 @@ class PageLayoutsSeeder extends CmsSeeder
                 'props'    => ['fluid' => true, 'class' => 'py-3 bg-dark text-light'],
                 'loop'     => null,
                 'children' => [
+                    // The academy's own footer from CMS → Navegación (columns, contact, socials, legal, copyright).
+                    [
+                        'id'       => 'footer_academy',
+                        'type'     => 'site_menu',
+                        'props'    => ['slug' => 'footer', 'label' => 'Pie de página', 'class' => 'cms-footer-academy'],
+                        'loop'     => null,
+                        'children' => [],
+                    ],
                     [
                         'id'       => 'footer_row',
                         'type'     => 'row',

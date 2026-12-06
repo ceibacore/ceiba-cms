@@ -5,7 +5,7 @@ namespace CeibaCms\Navigation\Domain;
 
 /**
  * Where a link goes, as an href: CMS pages stay site-relative for the website and become absolute for Moodle; Moodle
- * areas need the academy's Moodle address, which only the host knows.
+ * areas need the academy's Moodle address, which only the host knows. The store is the academy's /marketplace.
  */
 final class NavigationLinks
 {
@@ -25,6 +25,7 @@ final class NavigationLinks
                 default => $moodle . '/course/index.php?categoryid=' . substr($link['value'], 9),
             },
             'url' => $link['value'],
+            'store' => ($absolute ? rtrim($this->siteUrl, '/') : '') . '/marketplace',
             default => '#',
         };
     }
