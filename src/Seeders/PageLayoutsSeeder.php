@@ -33,7 +33,7 @@ class PageLayoutsSeeder extends CmsSeeder
                                     [
                                         'id'       => 'footer_brand',
                                         'type'     => 'text',
-                                        'props'    => ['tag' => 'p', 'content' => '© 2026 Ceiba LMS. Todos los derechos reservados.', 'class' => 'mb-0 small'],
+                                        'props'    => ['tag' => 'p', 'content' => 'Con tecnología de Ceiba Core', 'class' => 'mb-0 small'],
                                         'loop'     => null,
                                         'children' => [],
                                     ],
