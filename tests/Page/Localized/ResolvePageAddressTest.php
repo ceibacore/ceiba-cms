@@ -37,6 +37,7 @@ final class ResolvePageAddressTest extends LocalizedPagesTestCase
         yield 'home' => ['/', 'es', 'page es home'];
         yield 'home of the preferred language' => ['/', 'en', '302 /en'];
         yield 'home with prefix' => ['/en', 'es', 'page en home'];
+        yield 'default prefix, not a page' => ['/es/cursos', 'en', '301 /cursos'];
         yield 'home with the default prefix' => ['/es', 'es', '301 /'];
         yield 'home by its slug' => ['/home', 'es', 'page es home'];
         yield 'home by its slug with prefix' => ['/en/home', 'es', 'page en home'];

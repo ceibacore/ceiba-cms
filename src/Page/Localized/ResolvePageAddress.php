@@ -38,7 +38,8 @@ final class ResolvePageAddress
         $locale = $prefix ?? (in_array($preferred, $locales, true) ? $preferred : $default);
         $group = $slug === '' ? $map->home() : $map->groupOf($slug, $locale);
         if ($group === null) {
-            return PageAddress::other($map, $locale, $bare);
+            // The default language has one address, without its prefix, for the listings and the host's own home too.
+            return $prefix === $default ? PageAddress::redirect($map, $default, $bare, $bare, 301) : PageAddress::other($map, $locale, $bare);
         }
         $versions = $map->versions($group);
         if ($prefix === $default) {
