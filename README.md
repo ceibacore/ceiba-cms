@@ -47,6 +47,7 @@ php vendor/ceibacore/ceiba-cms/bin/i18n check   # claves, parámetros e idiomas 
 ```
 
 `bin/i18n types` escribe los tipos de las claves y baja el límite de textos fijos; nunca lo sube.
+Si `i18n.json` tiene `pages`, escribe también qué módulos necesita cada página siguiendo sus imports, para no enviar los demás.
 
 ## Publicación de registros de módulos dinámicos
 
