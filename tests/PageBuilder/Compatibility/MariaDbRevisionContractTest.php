@@ -156,8 +156,8 @@ final class MariaDbRevisionContractTest extends TestCase
     {
         $db = self::$db;
         $p = self::$prefix;
-        $clock = new FakeClock('2026-01-01 00:00:00');
-        $this->page('mdb-ret', '[]', 'draft');
+        $clock = new FakeClock(date('Y-m-d H:i:s')); // starts today, like the pages of the other cases
+        $this->page('mdb-ret', '[]', 'draft', $clock);
         $save = new SavePageDraft($db, 'site-1', $clock);
         for ($revision = 2; $revision <= 9; $revision++) {
             $save->execute(RevisionSchema::envelope('mdb-ret', $revision), $revision - 1, 'editor-1');
@@ -261,9 +261,9 @@ final class MariaDbRevisionContractTest extends TestCase
         self::assertSame(['actions.save' => 'Guardar ya'], $store->messages('ct', 'common'));
     }
 
-    private function page(string $id, string $content, string $status = 'published'): void
+    private function page(string $id, string $content, string $status = 'published', ?FakeClock $clock = null): void
     {
-        (new CreatePage(self::$db, 'site-1'))->execute(
+        (new CreatePage(self::$db, 'site-1', clock: $clock))->execute(
             ['id' => $id, 'title' => 'Page ' . $id, 'slug' => $id, 'status' => $status, 'content' => json_decode($content, true)],
             'fixture',
         );
