@@ -31,9 +31,22 @@ workers de cola), debe soltarlo al terminar cada instancia:
 
 `CeibaCms::boot($config)` también lo suelta cuando algún valor de la configuración cambia.
 
-`CeibaCms\Support\Translation\TranslationServiceProvider` resuelve el repositorio de traducciones en cada carga: usa
-el binding `'ceiba-cms'` del host si existe (el contenedor que el host construye por aplicación o por request) y, si
-no, `CeibaCms::container()`. Los hosts que ya registran `'ceiba-cms'` no necesitan sobrescribir el provider.
+## Traducciones
+
+Los textos viven en `lang/{idioma}/{módulo}.php`; `common` reúne los compartidos. La clave es `módulo.ruta`
+(`common.actions.save`, `cms/media.library.title`) y vale igual en PHP, en Svelte y en `/api/i18n`. La tabla
+`translations` solo guarda los textos cambiados desde un panel. Orden: academia, plataforma, archivos del host, archivos
+del CMS; si falta en un idioma, se usa su idioma base y después el predeterminado.
+
+El host implementa `Localization\Domain\LocalizationHost`, registra un `Localization` por request
+(`Localization::forContainer($host, $container)`) y pone `Support\Translation\TranslationServiceProvider` entre sus
+providers. Los módulos que un visitante puede leer se declaran en `publicModules()`; los demás exigen sesión.
+
+```bash
+php vendor/ceibacore/ceiba-cms/bin/i18n check   # claves, parámetros e idiomas del proyecto (i18n.json)
+```
+
+`bin/i18n types` escribe los tipos de las claves y baja el límite de textos fijos; nunca lo sube.
 
 ## Publicación de registros de módulos dinámicos
 
