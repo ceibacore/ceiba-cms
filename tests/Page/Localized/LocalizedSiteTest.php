@@ -113,6 +113,7 @@ final class LocalizedSiteTest extends LocalizedPagesTestCase
         self::assertSame(['/', '/en', '/en/pricing', '/precios', '/solo-es'], array_keys($entries));
         self::assertSame(['es' => '/precios', 'en' => '/en/pricing', 'x-default' => '/precios'], $entries['/en/pricing']);
         self::assertSame([], $entries['/solo-es']);
+        self::assertSame(['/', '/precios', '/solo-es'], array_column((new PageSitemap($this->pages, $this->directory()))->targets(), 'path'));
     }
 
     public function testASiteWithOneLanguageIsDrawnAsBefore(): void

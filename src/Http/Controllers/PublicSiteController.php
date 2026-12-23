@@ -35,7 +35,7 @@ final class PublicSiteController
             $this->redirect($choice['location'], 302);
             return;
         }
-        $locale = $this->resolver->resolve(LocaleRequest::site(null, null, $_COOKIE[self::COOKIE] ?? null, $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null))->locale;
+        $locale = $this->resolver->resolve(LocaleRequest::site(null, null, $_COOKIE[self::COOKIE] ?? null, $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null))->code;
         $address = $this->site->resolve($path, $locale);
         if ($address->isMultilingual()) {
             foreach (LocalizedSite::HEADERS as $name => $value) {
