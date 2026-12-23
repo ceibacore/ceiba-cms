@@ -33,4 +33,3 @@ $genericModuleRepository    = new \CeibaCms\DynamicModule\Infrastructure\Generic
 $dynamicTableManager        = new \CeibaCms\DynamicModule\Infrastructure\DynamicTableManager($db);
 $settingsRepository         = new \CeibaCms\Settings\Infrastructure\CeibaDbSettingsRepository($db);
 $languageRepository         = new \CeibaCms\Localization\Infrastructure\CeibaDbLanguageRepository($db);
-$translationRepository      = new \CeibaCms\Localization\Infrastructure\CeibaDbTranslationRepository($db);

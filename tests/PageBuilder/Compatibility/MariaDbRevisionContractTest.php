@@ -156,8 +156,8 @@ final class MariaDbRevisionContractTest extends TestCase
     {
         $db = self::$db;
         $p = self::$prefix;
-        $clock = new FakeClock('2026-01-01 00:00:00');
-        $this->page('mdb-ret', '[]', 'draft');
+        $clock = new FakeClock(date('Y-m-d H:i:s')); // starts today, like the pages of the other cases
+        $this->page('mdb-ret', '[]', 'draft', $clock);
         $save = new SavePageDraft($db, 'site-1', $clock);
         for ($revision = 2; $revision <= 9; $revision++) {
             $save->execute(RevisionSchema::envelope('mdb-ret', $revision), $revision - 1, 'editor-1');
@@ -246,21 +246,24 @@ final class MariaDbRevisionContractTest extends TestCase
         self::assertSame(['like-5'], $ids($list->execute(null, "it's")));
     }
 
-    public function testTranslationsOrderByReservedColumnsOnMariaDb(): void
+    /** `group` and `key` are reserved words: the store must quote them on MariaDB. */
+    public function testChangedTextsAreStoredOncePerKeyOnMariaDb(): void
     {
         $p = self::$prefix;
         self::$db->pdo()->exec("INSERT INTO {$p}languages (id, code, label, is_active, is_default, created_at, updated_at) VALUES ('lang-ct', 'ct', 'Contract', 1, 0, NOW(), NOW())");
-        $insert = self::$db->pdo()->prepare("INSERT INTO {$p}translations (id, language_id, `group`, `key`, value, created_at, updated_at) VALUES (?, 'lang-ct', ?, ?, ?, NOW(), NOW())");
-        foreach ([['t1', 'general', 'z', 'Z'], ['t2', 'auth', 'b', 'B'], ['t3', 'general', 'a', 'A'], ['t4', 'auth', 'a', 'A2']] as $row) {
-            $insert->execute($row);
-        }
-        $rows = (new \CeibaCms\Localization\Infrastructure\CeibaDbTranslationRepository(self::$db))->getTranslationsForLanguage('lang-ct');
-        self::assertSame(['t4', 't2', 't3', 't1'], array_column($rows, 'id'));
+        $store = new \CeibaCms\Localization\Infrastructure\CeibaDbOverrideStore(self::$db);
+        $store->put('ct', 'cms/media', 'library.title', 'Uno', '7');
+        $store->put('ct', 'cms/media', 'library.title', 'Dos', '8');
+        $store->put('ct', 'common', 'actions.save', 'Guardar ya', null);
+        self::assertSame(['library.title' => 'Dos'], $store->messages('ct', 'cms/media'));
+        $store->reset('ct', 'cms/media', 'library.title');
+        self::assertSame([], $store->messages('ct', 'cms/media'));
+        self::assertSame(['actions.save' => 'Guardar ya'], $store->messages('ct', 'common'));
     }
 
-    private function page(string $id, string $content, string $status = 'published'): void
+    private function page(string $id, string $content, string $status = 'published', ?FakeClock $clock = null): void
     {
-        (new CreatePage(self::$db, 'site-1'))->execute(
+        (new CreatePage(self::$db, 'site-1', clock: $clock))->execute(
             ['id' => $id, 'title' => 'Page ' . $id, 'slug' => $id, 'status' => $status, 'content' => json_decode($content, true)],
             'fixture',
         );

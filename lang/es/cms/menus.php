@@ -1,0 +1,40 @@
+<?php
+
+// Texts of the module "cms/menus".
+return [
+    'items' => [
+        'edit_item' => 'Editar item',
+        'delete_item' => 'Eliminar item',
+        'confirm_delete' => '¿Eliminar \\":label\\"? Esta acción es irreversible.',
+        'item_deleted_successfully' => 'Item eliminado correctamente.',
+        'label' => 'Etiqueta',
+        'home' => 'Inicio',
+        'same_tab' => 'Misma pestaña',
+        'no_items_yet' => 'No hay items aún.',
+        'new_tab' => 'Nueva pestaña',
+        'new_item' => 'Nuevo item',
+        'target' => 'Target',
+        'url' => 'URL',
+    ],
+    'list' => [
+        'title' => 'Menús CMS',
+        'delete_title' => 'Eliminar Menú',
+        'delete_message' => '¿Eliminar el menú \\":name\\" y todos sus items? Esta acción es irreversible.',
+        'deleted_success' => 'Menú eliminado correctamente.',
+        'type_main' => 'Principal',
+        'type_footer' => 'Footer',
+        'type_sidebar' => 'Sidebar',
+        'type_mobile' => 'Mobile',
+        'header_slug' => 'Slug',
+        'header_items' => 'Items',
+        'action_manage' => 'Gestionar items',
+        'btn_new_menu' => 'Nuevo Menú',
+        'form_title' => 'Nuevo menú',
+        'placeholder_name' => 'Menú principal',
+        'form_slug' => 'Slug',
+        'placeholder_slug' => 'menu-principal',
+        'form_create' => 'Crear',
+        'items' => 'Items',
+        'cms_menus' => 'Menús CMS',
+    ],
+];
