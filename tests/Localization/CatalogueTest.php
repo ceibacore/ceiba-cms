@@ -99,9 +99,19 @@ final class CatalogueTest extends LocalizationTestCase
         $rows = $l10n->listTranslations->execute('es');
         $index = array_search(['store', 'title'], array_map(static fn ($r) => [$r['group'], $r['key']], $rows), true);
         $rows[$index]['value'] = 'Cambiada';
+        $rows = array_map(static fn (array $r): array => ['value' => trim($r['value'])] + $r, $rows); // as Laravel forms do
         self::assertSame(1, $l10n->updateTranslations->execute('es', $rows, '1'));
         self::assertSame(1, $db->query('translations')->count());
         self::assertTrue($this->request($db)->listTranslations->execute('es')[$index]['overridden']);
+    }
+
+    public function testAChangedTextKeepsTheSpacesItsPlaceNeeds(): void
+    {
+        $db = $this->database();
+        $this->request($db)->setOverride->put('es', 'store.failed', 'Fallo:');
+        self::assertSame('Fallo: ', $this->request($db)->catalogue->messages('es', 'store')['failed']);
+        $this->request($db)->setOverride->put('es', 'store.failed', 'Error:');
+        self::assertSame(0, $db->query('translations')->count());
     }
 
     private function expectReason(string $reason, \Closure $action): void

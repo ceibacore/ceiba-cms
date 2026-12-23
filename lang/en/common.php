@@ -28,6 +28,11 @@ return [
         'hide' => 'Hide',
     ],
     'labels' => [
+        'home' => 'Home',
+        'processing' => 'Processing...',
+        'breadcrumb' => 'Breadcrumb',
+        'language' => 'Language',
+        'pagination' => 'Pagination',
         'name' => 'Name',
         'title' => 'Title',
         'description' => 'Description',

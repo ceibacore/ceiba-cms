@@ -20,7 +20,8 @@ final class UpdateTranslations
             if (!is_array($row) || !is_string($row['group'] ?? null) || !is_string($row['key'] ?? null) || !is_string($row['value'] ?? null)) {
                 throw I18nException::invalid('Each text needs a group, a key and a value.');
             }
-            if ($row['value'] !== ($this->catalogue->messages($locale, $row['group'])[$row['key']] ?? null)) {
+            $current = $this->catalogue->messages($locale, $row['group'])[$row['key']] ?? null;
+            if ($current === null || trim($row['value']) !== trim($current)) {
                 $this->setOverride->put($locale, "{$row['group']}.{$row['key']}", $row['value'], $actorId);
                 $changed++;
             }

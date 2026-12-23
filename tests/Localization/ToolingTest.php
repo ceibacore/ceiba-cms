@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace CeibaCms\Tests\Localization;
 
 use CeibaCms\Localization\Tooling\CodeScanner;
+use CeibaCms\Localization\Tooling\PageModuleMap;
 use CeibaCms\Localization\Tooling\ProjectCheck;
 use CeibaCms\Localization\Tooling\ProjectConfig;
 use PHPUnit\Framework\TestCase;
@@ -59,8 +60,8 @@ final class ToolingTest extends TestCase
 
     public function testAnUnknownKeyFailsAndADynamicOneDoesNot(): void
     {
-        $this->put('code/B.ts', "__('shop.nope'); __('shop.kind_x'); tc(\"shop.title\", 2);");
-        self::assertSame(['shop.nope: used in B.ts but has no text'], $this->check()->run());
+        $this->put('code/B.ts', "__('shop.nope'); __('shop.kind_x'); tc(\"shop.title\", 2); __('shop.ti' ); __('shop.t_' . x); __('shop.');");
+        self::assertSame(['shop.nope', 'shop.t_', 'shop.ti'], array_map(static fn (string $p): string => explode(':', $p)[0], $this->check()->run()));
     }
 
     public function testANewFixedTextFailsAndTheLimitNeverGoesUp(): void
@@ -73,6 +74,18 @@ final class ToolingTest extends TestCase
     public function testExpressionsAndScriptsAreNotFixedTexts(): void
     {
         self::assertSame(0, CodeScanner::countFixed("<script>x = 'Hola'</script><b>{__('a.b')}</b><i>{x ? { a: 'Uno' }.a : ''}</i> <u>·</u>"));
+    }
+
+    public function testEachPageGetsTheModulesOfItsImports(): void
+    {
+        mkdir("{$this->root}/code/pages/Shop", 0777, true);
+        $this->put('code/Layout.svelte', "<b>{__('menu.home')}</b>");
+        $this->put('code/Row.svelte', "<script>import Row from './Row.svelte';</script>{asKey(`rows.kind_\${kind}`)}");
+        $this->put('code/pages/Shop/List.svelte', "<script>import Row from '@/Row.svelte'; const x = () => import('../../lazy');</script>{__('shop.title')}");
+        $this->put('code/lazy.ts', "export const t = () => tc('cms/media.count', 2);");
+        $this->put('code/pages/Empty.svelte', "{__('common.actions.save')}");
+        $map = new PageModuleMap("{$this->root}/code", "{$this->root}/code/pages", ["{$this->root}/code/Layout.svelte"]);
+        self::assertSame(['shell' => ['common', 'menu'], 'pages' => ['Shop/List' => ['cms/media', 'rows', 'shop']]], $map->build());
     }
 
     private function check(): ProjectCheck

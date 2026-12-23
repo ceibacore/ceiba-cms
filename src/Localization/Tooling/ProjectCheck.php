@@ -22,6 +22,9 @@ final class ProjectCheck
         if ($this->config->types !== null && @file_get_contents($this->config->types) !== $this->types()) {
             $problems[] = basename($this->config->types) . ': outdated; run "i18n types"';
         }
+        if ($this->config->manifest !== null && @file_get_contents($this->config->manifest) !== $this->manifest()) {
+            $problems[] = basename($this->config->manifest) . ': outdated; run "i18n types"';
+        }
         $limit = $this->baseline();
         $fixed = array_sum($this->code->fixedTexts());
         if ($limit !== null && $fixed > $limit) {
@@ -44,6 +47,11 @@ final class ProjectCheck
         }
         $problems = [];
         foreach ($this->code->keys() as $key => $files) {
+            if (preg_match('/[._]$/', $key) === 1) { // 'support.errors.' . $code: some text must start like that
+                if (preg_grep('/^' . preg_quote($key, '/') . '/', array_keys($known)) !== []) {
+                    continue;
+                }
+            }
             if (!isset($known[$key]) && !isset($groups[$key]) && !$this->isDynamic($key)) {
                 $problems[] = "{$key}: used in " . basename($files[0]) . ' but has no text';
             }
@@ -62,11 +70,19 @@ final class ProjectCheck
             . implode("\n", $keys) . ";\n";
     }
 
-    /** Saves the types and lowers the limit of fixed texts; it never raises it. */
+    private function manifest(): string
+    {
+        return json_encode($this->config->pages?->build(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    }
+
+    /** Saves the types, the modules of every page and lowers the limit of fixed texts; it never raises it. */
     public function write(): int
     {
         if ($this->config->types !== null) {
             file_put_contents($this->config->types, $this->types());
+        }
+        if ($this->config->manifest !== null) {
+            file_put_contents($this->config->manifest, $this->manifest());
         }
         $fixed = array_sum($this->code->fixedTexts());
         $limit = min($fixed, $this->baseline() ?? $fixed);

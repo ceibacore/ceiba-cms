@@ -37,7 +37,7 @@ abstract class LocalizationTestCase extends TestCase
                 $this->broken ? throw new \RuntimeException('cache down') : $this->values[$key] = $value;
             }
         };
-        $this->file('es', 'store', ['title' => 'Tienda', 'hello' => 'Hola :name', 'only_es' => 'Solo en español']);
+        $this->file('es', 'store', ['title' => 'Tienda', 'hello' => 'Hola :name', 'only_es' => 'Solo en español', 'failed' => 'Error: ']);
         $this->file('en', 'store', ['title' => 'Store', 'hello' => 'Hello :name']);
         $this->file('es', 'panel', ['title' => 'Panel']);
         $this->file('en', 'panel', ['title' => 'Dashboard']);

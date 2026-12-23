@@ -30,6 +30,8 @@ final class SetOverride
         if (Messages::parameters($value) !== Messages::parameters($original)) {
             throw I18nException::placeholderMismatch();
         }
+        // Forms trim what they send; "Error: " needs its space because something is written after it.
+        $value = Messages::keepEdges($value, $original);
         // The text of the file is not a change: storing it would freeze it against later corrections.
         if ($value === ($this->catalogue->original($locale, $module)[$path] ?? null)) {
             $this->store($layer)->reset($locale, $module, $path);

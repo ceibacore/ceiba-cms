@@ -52,4 +52,12 @@ final class Messages
 
         return $names;
     }
+
+    /** The value with the spaces that the original has at its start and at its end. */
+    public static function keepEdges(string $value, string $original): string
+    {
+        preg_match('/^(\s*).*?(\s*)$/su', $original, $edges);
+
+        return ($edges[1] ?? '') . trim($value) . ($edges[2] ?? '');
+    }
 }
