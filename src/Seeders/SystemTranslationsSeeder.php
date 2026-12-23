@@ -6,12 +6,12 @@ namespace CeibaCms\Seeders;
 use CeibaCms\Seeder\CmsSeeder;
 use CeibaCms\Support\Helpers\UuidHelper;
 
-/** Creates the languages of a new site. Their texts live in lang/; `translations` only holds later changes. */
+/** Creates the languages of a new site, Spanish by default like Campus and Core. Their texts live in lang/; `translations` only holds later changes. */
 class SystemTranslationsSeeder extends CmsSeeder
 {
     public function run(): void
     {
-        foreach ([['en', 'English', 1], ['es', 'Español', 0]] as [$code, $label, $default]) {
+        foreach ([['es', 'Español', 1], ['en', 'English', 0]] as [$code, $label, $default]) {
             $this->firstOrCreate('languages', ['code' => $code], [
                 'id' => UuidHelper::v4(),
                 'label' => $label,

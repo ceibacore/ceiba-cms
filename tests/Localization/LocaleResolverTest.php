@@ -50,4 +50,16 @@ final class LocaleResolverTest extends LocalizationTestCase
             self::assertFalse(ModuleName::valid($module));
         }
     }
+
+    /** A visitor whose browser asks for neither language sees Spanish, as in Campus and Core. */
+    public function testANewSiteStartsInSpanish(): void
+    {
+        $db = $this->database();
+        $db->pdo()->exec('DELETE FROM ' . $db->getPrefix() . 'languages');
+        (new \CeibaCms\Seeders\SystemTranslationsSeeder($db, $db->getPrefix()))->run();
+        $languages = array_column($db->query('languages')->get(), 'is_default', 'code');
+        ksort($languages);
+        self::assertSame(['en' => 0, 'es' => 1], array_map('intval', $languages));
+        self::assertSame(0, $db->query('translations')->count());
+    }
 }
