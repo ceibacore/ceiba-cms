@@ -44,7 +44,7 @@ final class RuleMatcher
         return match ($target['type']) {
             'site' => true,
             'home' => $context->isHome,
-            'pages' => $context->pageId !== null && in_array($context->pageId, $target['ids'], true),
+            'pages' => $context->pageId !== null && array_intersect([$context->pageId, ...$context->versionIds], $target['ids']) !== [],
             'layouts' => $context->layoutId !== null && in_array($context->layoutId, $target['ids'], true),
             'routes' => $context->routeName !== null && in_array($context->routeName, $target['names'], true),
             'sources' => $context->sourceId !== null && in_array($context->sourceId, $target['ids'], true),

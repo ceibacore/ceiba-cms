@@ -63,7 +63,7 @@ final class SitePartPreview
             }
             $layout = (!empty($page['layout_id']) ? $this->layouts->execute((string) $page['layout_id']) : null) ?? $this->defaultLayout->execute();
             $slug = (string) ($page['slug'] ?? '');
-            $context = RenderContext::forPage([...$page, 'layout_id' => $layout?->id], '/' . $slug, $this->locale(), $hasSession,
+            $context = RenderContext::forPage([...$page, 'layout_id' => $layout?->id], '/' . $slug, (string) ($page['locale'] ?? '') ?: $this->locale(), $hasSession,
                 in_array($slug, HomeController::HOME_SLUGS, true));
             $content = is_array($page['content'] ?? null) ? $page['content'] : [];
             $assembled = $this->sitePage->page($content, $page, $context, $layout?->footerTree ?? [], [], $parts);
