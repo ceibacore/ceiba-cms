@@ -3,55 +3,37 @@ declare(strict_types=1);
 
 namespace CeibaCms\Localization\Application;
 
+use CeibaCms\Localization\Domain\LocaleCode;
 use CeibaCms\Localization\Domain\Repository\LanguageRepositoryInterface;
-use CeibaCms\Localization\Domain\Repository\TranslationRepositoryInterface;
 use CeibaDB;
 
+/** Adds a language. It needs no copied texts: whatever it lacks is read from its base or the default language. */
 final class CreateLanguage
 {
-    public function __construct(
-        private readonly CeibaDB $db,
-        private readonly LanguageRepositoryInterface $languageRepo,
-        private readonly TranslationRepositoryInterface $translationRepo
-    ) {}
-
-    public function execute(array $data, ?string $sourceLanguageId = null): string
+    public function __construct(private readonly CeibaDB $db, private readonly LanguageRepositoryInterface $languageRepo)
     {
-        if (empty($data['code'])) {
-            throw new \InvalidArgumentException('Language code is required.');
+    }
+
+    /** @param array<string, mixed> $data */
+    public function execute(array $data): string
+    {
+        if (!LocaleCode::valid($data['code'] ?? null)) {
+            throw new \InvalidArgumentException('A valid language code is required, such as "es" or "es-CO".');
         }
         if (empty($data['label'])) {
             throw new \InvalidArgumentException('Language label is required.');
         }
 
-        return $this->db->transaction(function () use ($data, $sourceLanguageId) {
-            // If the new language is default, unmark other defaults
-            if (isset($data['is_default']) && (int)$data['is_default'] === 1) {
-                $languages = $this->languageRepo->all();
-                foreach ($languages as $lang) {
-                    if ($lang['is_default'] == 1) {
-                        $this->languageRepo->update($lang['id'], ['is_default' => 0]);
+        return $this->db->transaction(function () use ($data): string {
+            if ((int) ($data['is_default'] ?? 0) === 1) {
+                foreach ($this->languageRepo->all() as $language) {
+                    if ((int) $language['is_default'] === 1) {
+                        $this->languageRepo->update($language['id'], ['is_default' => 0]);
                     }
                 }
             }
 
-            // Create language
-            $languageId = $this->languageRepo->create($data);
-
-            // Clone translations from source language if provided
-            if ($sourceLanguageId) {
-                $sourceTranslations = $this->translationRepo->getTranslationsForLanguage($sourceLanguageId);
-                if (!empty($sourceTranslations)) {
-                    $translationsToClone = array_map(fn($trans) => [
-                        'group' => $trans['group'],
-                        'key' => $trans['key'],
-                        'value' => $trans['value'],
-                    ], $sourceTranslations);
-                    $this->translationRepo->updateTranslationsForLanguage($languageId, $translationsToClone);
-                }
-            }
-
-            return $languageId;
+            return $this->languageRepo->create($data);
         });
     }
 }

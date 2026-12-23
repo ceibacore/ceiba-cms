@@ -8,7 +8,6 @@ use CeibaCms\Http\Controllers\LayoutController;
 use CeibaCms\Http\Controllers\ReservedPathController;
 use CeibaCms\Http\Controllers\CacheController;
 use CeibaCms\Http\Controllers\SettingsController;
-use CeibaCms\Http\Controllers\LanguageController;
 
 /** @var \CeibaCms\Http\Router $router */
 /** @var array<string, mixed> $container */
@@ -59,19 +58,3 @@ $settingsController = new SettingsController(
 $router->get('/api/settings', fn() => $settingsController->index(), 'settings.index')->middleware('auth');
 $router->put('/api/settings', fn() => $settingsController->update(), 'settings.update')->middleware('auth', 'csrf');
 
-// ── Language & Translation Routes ─────────────────────────────────────────────
-$languageController = new LanguageController(
-    $container['useCases']['listLanguages'],
-    $container['useCases']['createLanguage'],
-    $container['useCases']['updateLanguage'],
-    $container['useCases']['deleteLanguage'],
-    $container['useCases']['listTranslations'],
-    $container['useCases']['updateTranslations'],
-);
-
-$router->get('/api/languages', fn() => $languageController->index(), 'languages.index')->middleware('auth');
-$router->post('/api/languages', fn() => $languageController->store(), 'languages.store')->middleware('auth', 'csrf');
-$router->put('/api/languages/{id}', fn($id) => $languageController->update($id), 'languages.update')->middleware('auth', 'csrf');
-$router->delete('/api/languages/{id}', fn($id) => $languageController->destroy($id), 'languages.delete')->middleware('auth', 'csrf');
-$router->get('/api/languages/{id}/translations', fn($id) => $languageController->showTranslations($id), 'languages.translations.show')->middleware('auth');
-$router->put('/api/languages/{id}/translations', fn($id) => $languageController->saveTranslations($id), 'languages.translations.save')->middleware('auth', 'csrf');

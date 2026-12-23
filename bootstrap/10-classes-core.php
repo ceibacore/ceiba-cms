@@ -32,7 +32,6 @@ require_once dirname(__DIR__) . '/src/Http/Controllers/MenuController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/PageController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/PageRenderController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/CacheController.php';
-require_once dirname(__DIR__) . '/src/Http/Controllers/LanguageController.php';
 
 // ── Database Factories ───────────────────────────────────────────────────────
 require_once dirname(__DIR__) . '/database/factories/Factory.php';
@@ -48,8 +47,6 @@ require_once dirname(__DIR__) . '/src/Page/Domain/Repository/AdministrativePageR
 require_once dirname(__DIR__) . '/src/Seo/Domain/Repository/SeoRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Media/Domain/Repository/MediaRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Auth/Domain/Repository/UserRepositoryInterface.php';
-require_once dirname(__DIR__) . '/src/Localization/Domain/Repository/LanguageRepositoryInterface.php';
-require_once dirname(__DIR__) . '/src/Localization/Domain/Repository/TranslationRepositoryInterface.php';
 
 // ── Application Use Cases ────────────────────────────────────────────────────
 require_once dirname(__DIR__) . '/src/Menu/Application/GetMainNavbar.php';
@@ -102,12 +99,6 @@ require_once dirname(__DIR__) . '/src/Auth/Application/CreateUser.php';
 require_once dirname(__DIR__) . '/src/Auth/Application/AssignRole.php';
 require_once dirname(__DIR__) . '/src/Auth/Application/CheckPermission.php';
 require_once dirname(__DIR__) . '/src/Auth/Application/ChangePassword.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/ListLanguages.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/CreateLanguage.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/UpdateLanguage.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/DeleteLanguage.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/ListTranslations.php';
-require_once dirname(__DIR__) . '/src/Localization/Application/UpdateTranslations.php';
 
 // ── Presentation Layer ───────────────────────────────────────────────────────
 require_once dirname(__DIR__) . '/src/Menu/Presentation/CeibaMenuRenderer.php';
@@ -124,5 +115,3 @@ require_once dirname(__DIR__) . '/src/Page/Infrastructure/CeibaDbPageRepository.
 require_once dirname(__DIR__) . '/src/Seo/Infrastructure/CeibaDbSeoRepository.php';
 require_once dirname(__DIR__) . '/src/Media/Infrastructure/CeibaDbMediaRepository.php';
 require_once dirname(__DIR__) . '/src/Auth/Infrastructure/CeibaDbUserRepository.php';
-require_once dirname(__DIR__) . '/src/Localization/Infrastructure/CeibaDbLanguageRepository.php';
-require_once dirname(__DIR__) . '/src/Localization/Infrastructure/CeibaDbTranslationRepository.php';

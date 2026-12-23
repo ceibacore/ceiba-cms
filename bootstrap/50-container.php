@@ -22,7 +22,6 @@ return [
         'genericModule'       => $genericModuleRepository,
         'settings'            => $settingsRepository,
         'language'            => $languageRepository,
-        'translation'         => $translationRepository,
     ],
     'presentation' => [
         'menuCache'              => $menuCache,
@@ -34,6 +33,7 @@ return [
         'revisionApiController'  => $revisionApiController,
     ],
     'services' => [
+        'localization'       => $localization,
         'pageAssembler'        => $pageAssembler,
         'assembleSitePage'     => $assembleSitePage,
         'assembleContentPage'  => $assembleContentPage,
@@ -170,8 +170,6 @@ return [
         'createLanguage'      => $createLanguage,
         'updateLanguage'      => $updateLanguage,
         'deleteLanguage'      => $deleteLanguage,
-        'listTranslations'    => $listTranslations,
-        'updateTranslations'  => $updateTranslations,
         'validatePageDocument' => $validatePageDocument,
         'migratePageDocument'  => $migratePageDocument,
     ],

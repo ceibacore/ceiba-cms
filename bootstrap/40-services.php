@@ -31,11 +31,14 @@ $getModuleDefinition = new \CeibaCms\DynamicModule\Application\GetModuleDefiniti
 $listDynamicModules  = new \CeibaCms\DynamicModule\Application\ListDynamicModules($moduleDefinitionRepository);
 
 $listLanguages      = new \CeibaCms\Localization\Application\ListLanguages($languageRepository);
-$createLanguage     = new \CeibaCms\Localization\Application\CreateLanguage($db, $languageRepository, $translationRepository);
+$createLanguage     = new \CeibaCms\Localization\Application\CreateLanguage($db, $languageRepository);
 $updateLanguage     = new \CeibaCms\Localization\Application\UpdateLanguage($db, $languageRepository);
-$deleteLanguage     = new \CeibaCms\Localization\Application\DeleteLanguage($db, $languageRepository, $translationRepository);
-$listTranslations   = new \CeibaCms\Localization\Application\ListTranslations($translationRepository);
-$updateTranslations = new \CeibaCms\Localization\Application\UpdateTranslations($translationRepository);
+$deleteLanguage     = new \CeibaCms\Localization\Application\DeleteLanguage($db, $languageRepository);
+// The CMS on its own. Campus and Core build theirs with Localization::forContainer() and their LocalizationHost.
+$localization       = new \CeibaCms\Localization\Localization(
+    new \CeibaCms\Localization\Infrastructure\StandaloneHost($db),
+    new \CeibaCms\Localization\Application\LocaleDirectory($languageRepository, $settingsRepository)
+);
 
 // ── Integration Ports & Adapters Instantiation ───────────────────────────────
 $siteId = (string) \CeibaCms\Support\Infrastructure\EnvironmentGuard::get(
