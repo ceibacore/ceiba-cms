@@ -1,0 +1,40 @@
+<?php
+
+// Texts of the module "cms/menus".
+return [
+    'items' => [
+        'edit_item' => 'Edit item',
+        'delete_item' => 'Delete item',
+        'confirm_delete' => 'Delete ":label"? This action cannot be undone.',
+        'item_deleted_successfully' => 'Item deleted successfully.',
+        'label' => 'Label',
+        'home' => 'Home',
+        'same_tab' => 'Same tab',
+        'no_items_yet' => 'No items yet.',
+        'new_tab' => 'New tab',
+        'new_item' => 'New item',
+        'target' => 'Target',
+        'url' => 'URL',
+    ],
+    'list' => [
+        'title' => 'CMS Menus',
+        'delete_title' => 'Delete Menu',
+        'delete_message' => 'Delete menu ":name" and all its items? This action is irreversible.',
+        'deleted_success' => 'Menu deleted successfully.',
+        'type_main' => 'Main',
+        'type_footer' => 'Footer',
+        'type_sidebar' => 'Sidebar',
+        'type_mobile' => 'Mobile',
+        'header_slug' => 'Slug',
+        'header_items' => 'Items',
+        'action_manage' => 'Manage items',
+        'btn_new_menu' => 'New Menu',
+        'form_title' => 'New menu',
+        'placeholder_name' => 'Main menu',
+        'form_slug' => 'Slug',
+        'placeholder_slug' => 'main-menu',
+        'form_create' => 'Create',
+        'items' => 'Items',
+        'cms_menus' => 'CMS Menus',
+    ],
+];

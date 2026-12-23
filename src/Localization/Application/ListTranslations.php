@@ -3,14 +3,29 @@ declare(strict_types=1);
 
 namespace CeibaCms\Localization\Application;
 
-use CeibaCms\Localization\Domain\Repository\TranslationRepositoryInterface;
-
+/** Every text of a language as rows for the editing screen; `overridden` marks those changed from a panel. */
 final class ListTranslations
 {
-    public function __construct(private readonly TranslationRepositoryInterface $translationRepo) {}
-
-    public function execute(string $languageId): array
+    public function __construct(private readonly Catalogue $catalogue)
     {
-        return $this->translationRepo->getTranslationsForLanguage($languageId);
+    }
+
+    /** @return list<array{group: string, key: string, value: string, overridden: bool}> */
+    public function execute(string $locale): array
+    {
+        $rows = [];
+        $editable = $this->catalogue->writableLayer();
+        foreach ($this->catalogue->modules() as $module) {
+            if ($editable->publicOnly && !$this->catalogue->isPublic($module)) {
+                continue;
+            }
+            $original = $this->catalogue->original($locale, $module);
+            foreach ($this->catalogue->messages($locale, $module) as $path => $value) {
+                $rows[] = ['group' => $module, 'key' => (string) $path, 'value' => $value,
+                    'overridden' => $value !== ($original[$path] ?? $value)];
+            }
+        }
+
+        return $rows;
     }
 }

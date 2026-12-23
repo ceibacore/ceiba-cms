@@ -51,6 +51,7 @@ class SystemPermissionsSeeder extends CmsSeeder
                     // Site design (plan 04): tokens, breakpoints and classes shared by every page.
                     'design.update' => 'Edit Site Design',
                     'design.publish' => 'Publish Site Design',
+                    'localization.manage' => 'Manage Languages',
                 ] as $permissionSlug => $permissionName) {
                     $this->firstOrCreate('permissions', ['slug' => $permissionSlug], [
                         'id' => UuidHelper::v4(),
