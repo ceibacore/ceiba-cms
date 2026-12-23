@@ -6,6 +6,8 @@ namespace CeibaCms\Http\Controllers;
 use CeibaCms\Auth\AuthManager;
 use CeibaCms\Menu\Application\GetNavbar;
 use CeibaCms\Page\Application\GetPageBySlug;
+use CeibaCms\Page\Localized\LocalizedSite;
+use CeibaCms\Page\Localized\PageAddress;
 use CeibaCms\PageBuilder\Application\CustomCode;
 use CeibaCms\PageBuilder\Application\GetDefaultLayout;
 use CeibaCms\PageBuilder\Application\GetLayoutById;
@@ -41,15 +43,17 @@ class PageRenderController extends BaseController
         private readonly ?PageAssembler                   $assembler          = null,
         private readonly ?AssembleSitePage                $sitePage           = null,
         private readonly ?AssembleContentPage             $contentPage        = null,
+        private readonly ?LocalizedSite                   $localizedSite      = null,
     ) {}
 
-    public function show(string $slug, bool $isHome = false): void
+    /** @param PageAddress|null $address the page and languages PublicSiteController resolved; without it, a page by its slug */
+    public function show(string $slug, bool $isHome = false, ?PageAddress $address = null): void
     {
         try {
-            $page = $this->getPageBySlug->execute($slug);
+            $page = $address === null ? $this->getPageBySlug->execute($slug) : $address->page;
             if ($page === null || ($page['status'] ?? '') !== 'published') {
-                if (!$this->contentPage($slug)) {
-                    $this->notFound($slug);
+                if ($address?->kind === PageAddress::NOT_FOUND || !$this->contentPage($slug, $address)) {
+                    $this->notFound($slug, $address);
                 }
                 return;
             }
@@ -84,7 +88,7 @@ class PageRenderController extends BaseController
 
             // 4. Content, design CSS and custom code (global + page, session-aware).
             $hasSession = $this->authManager !== null && $this->authManager->check();
-            $lang = $this->settingsRepository?->get('site_language', 'es') ?? 'es';
+            $lang = $this->language($address);
             $requestPage = $page;
             $requestPage['layout_id'] = $layout?->id;
             $request = RenderContext::forPage($requestPage, $isHome ? '/' : '/' . $slug, $lang, $hasSession, $isHome);
@@ -93,7 +97,7 @@ class PageRenderController extends BaseController
             $seo = ($this->seoRepository !== null && isset($page['id']))
                 ? $this->seoRepository->findByEntity('page', (string) $page['id']) : null;
             header('Content-Type: text/html; charset=UTF-8');
-            echo $this->document($assembled, $layout, PublicPageResponses::meta($page, $seo, $slug), $lang);
+            echo $this->document($assembled, $layout, PublicPageResponses::meta($page, $seo, $slug), $lang, $address);
         } catch (\Exception $e) {
             http_response_code(500);
             header('Content-Type: text/html; charset=UTF-8');
@@ -102,12 +106,12 @@ class PageRenderController extends BaseController
     }
 
     /** A record, archive or search page of a data source (plan 07-D); false when the path is not content. */
-    private function contentPage(string $slug): bool
+    private function contentPage(string $slug, ?PageAddress $address = null): bool
     {
         if ($this->contentPage === null) {
             return false;
         }
-        $lang = $this->settingsRepository?->get('site_language', 'es') ?? 'es';
+        $lang = $this->language($address);
         $layout = $this->getDefaultLayout?->execute();
         $hasSession = $this->authManager !== null && $this->authManager->check();
         $assembled = $this->contentPage->render('/' . $slug, $_GET, $lang, $hasSession, $this->footerTree($layout), $layout?->id);
@@ -115,18 +119,18 @@ class PageRenderController extends BaseController
             return false;
         }
         if ($assembled['status'] === 404) {
-            $this->notFound($slug);
+            $this->notFound($slug, $address);
             return true;
         }
         header('Content-Type: text/html; charset=UTF-8');
-        echo $this->document($assembled, $layout, PublicPageResponses::meta(['title' => $assembled['title']], null, $slug), $lang);
+        echo $this->document($assembled, $layout, PublicPageResponses::meta(['title' => $assembled['title']], null, $slug), $lang, $address);
         return true;
     }
 
     /** The 404 of the site part that applies (with the default layout), else the plain one. */
-    private function notFound(string $slug): void
+    private function notFound(string $slug, ?PageAddress $address = null): void
     {
-        $lang = $this->settingsRepository?->get('site_language', 'es') ?? 'es';
+        $lang = $this->language($address);
         $layout = $this->getDefaultLayout?->execute();
         $hasSession = $this->authManager !== null && $this->authManager->check();
         $assembled = $this->sitePage?->notFound(RenderContext::notFound('/' . $slug, $lang, $hasSession, $layout?->id), $this->footerTree($layout));
@@ -136,7 +140,13 @@ class PageRenderController extends BaseController
         }
         http_response_code(404);
         header('Content-Type: text/html; charset=UTF-8');
-        echo $this->document($assembled, $layout, PublicPageResponses::meta(['title' => '404'], null, $slug), $lang);
+        echo $this->document($assembled, $layout, PublicPageResponses::meta(['title' => '404', 'robots' => 'noindex'], null, $slug), $lang, $address);
+    }
+
+    /** Language of the visitor: menus, site parts and notices. */
+    private function language(?PageAddress $address): string
+    {
+        return $address?->locale ?? $this->settingsRepository?->get('site_language', 'es') ?? 'es';
     }
 
     /** @return list<mixed> */
@@ -146,7 +156,7 @@ class PageRenderController extends BaseController
     }
 
     /** Full document: the header part, or the layout's menu when no header part applies. @param array<string, mixed> $assembled */
-    private function document(array $assembled, ?object $layout, array $meta, string $lang): string
+    private function document(array $assembled, ?object $layout, array $meta, string $lang, ?PageAddress $address = null): string
     {
         if ($this->layoutRenderer === null) {
             return $assembled['html'];
@@ -158,6 +168,12 @@ class PageRenderController extends BaseController
             } catch (\Exception) {
                 $navbarHtml = '';
             }
+        }
+        if ($address !== null && $this->localizedSite !== null) {
+            $assembled = $this->localizedSite->dress($address, ['header' => $navbarHtml] + $assembled);
+            $navbarHtml = (string) $assembled['header'];
+            $meta = $this->localizedSite->meta($address, $meta, PublicPageResponses::origin());
+            $lang = http_response_code() === 404 ? $lang : $address->contentLocale();
         }
         [$headCdn, $bodyCdn] = PublicPageResponses::cdns($layout, $this->settingsRepository);
         return $this->layoutRenderer->render($assembled['html'], $navbarHtml, $assembled['footer'], $layout?->palette ?? [], $meta,
@@ -175,8 +191,7 @@ class PageRenderController extends BaseController
         }
         // Without the assembler (hosts wiring the controller by hand): no design CSS, custom code still applied.
         $code = (new CustomCode($this->settingsRepository))->resolve($page, $request->hasSession);
-        return [
-            'html' => $this->bladeRenderer->renderPage($tree, $context), 'header' => null,
+        return ['html' => $this->bladeRenderer->renderPage($tree, $context), 'header' => null,
             'css' => trim($code['globalCss'] . "\n" . $code['pageCss']),
             'js' => trim($code['globalJs'] . ";\n" . $code['pageJs'], ";\n"),
             'footer' => $footer === [] ? '' : $this->bladeRenderer->renderPage($footer, $context),

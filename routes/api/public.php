@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use CeibaCms\Http\Controllers\PageRenderController;
 use CeibaCms\Http\Controllers\HomeController;
+use CeibaCms\Http\Controllers\PublicSiteController;
 
 /** @var \CeibaCms\Http\Router $router */
 /** @var array<string, mixed> $container */
@@ -26,6 +27,7 @@ $pageRenderController = new PageRenderController(
     $container['services']['pageAssembler'] ?? null,
     $container['services']['assembleSitePage'] ?? null,
     $container['services']['assembleContentPage'] ?? null,
+    $container['services']['localizedSite'],
 );
 
 $homeController = new HomeController(
@@ -33,16 +35,15 @@ $homeController = new HomeController(
     $pageRenderController,
 );
 
-$router->get('/', fn() => $homeController->index(), 'home');
+$publicSiteController = new PublicSiteController(
+    $container['services']['localizedSite'],
+    $container['services']['localization']->resolver,
+    $pageRenderController,
+    $homeController,
+    $container['reservedPathChecker'],
+);
+
+$router->get('/', fn() => $publicSiteController->show('/'), 'home');
 
 // ── Public Routing — Catch-all (MUST BE LAST) ────────────────────────────────
-$router->get('/{path}', function (string $path) use ($pageRenderController, $container) {
-    /** @var \CeibaCms\Routing\Domain\Service\ReservedPathChecker $checker */
-    $checker = $container['reservedPathChecker'];
-    if ($checker->isReserved($path)) {
-        http_response_code(404);
-        echo "<h1>404 — Not Found</h1>";
-        return;
-    }
-    $pageRenderController->show($path);
-}, 'page.public');
+$router->get('/{path}', fn (string $path) => $publicSiteController->show($path), 'page.public');

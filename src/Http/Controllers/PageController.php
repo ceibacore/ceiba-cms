@@ -15,6 +15,7 @@ class PageController extends BaseController
         private \CeibaCms\Page\Application\PublishPage $publishPage,
         /** @var (\Closure(): ?string)|null Resolves the authenticated actor for the audit trail. */
         private ?\Closure $actorResolver = null,
+        private ?\CeibaCms\Page\Localized\ManagePageVersions $versions = null,
     ) {
     }
 
@@ -78,6 +79,32 @@ class PageController extends BaseController
             $this->error($e->getMessage(), 422);
         } catch (\Exception $e) {
             $this->error('Unable to update page', 500);
+        }
+    }
+
+    public function versions(string $id): void
+    {
+        try {
+            $this->success(['versions' => $this->versions?->of($id) ?? []], 'Page versions retrieved');
+        } catch (\CeibaCms\Page\Application\PageNotFound $e) {
+            $this->error('Page not found', 404);
+        } catch (\Exception $e) {
+            $this->error('Unable to read the page versions', 500);
+        }
+    }
+
+    /** Body: {"locale": "en"}. The new version is a draft copy of the page. */
+    public function storeVersion(string $id): void
+    {
+        try {
+            $versionId = $this->versions?->create($id, $this->getRequest()['locale'] ?? null, $this->actor());
+            $this->success(['id' => $versionId], 'Page version created', 201);
+        } catch (\CeibaCms\Page\Application\PageNotFound $e) {
+            $this->error('Page not found', 404);
+        } catch (\InvalidArgumentException $e) {
+            $this->error($e->getMessage(), 422);
+        } catch (\Exception $e) {
+            $this->error('Unable to create the page version', 500);
         }
     }
 

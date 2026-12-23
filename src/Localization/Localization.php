@@ -44,6 +44,7 @@ final class Localization
     public function languages(array $container): LanguageApi
     {
         return new LanguageApi($this->api, $this->catalogue, $container['repositories']['language'],
-            $container['useCases']['createLanguage'], $container['useCases']['updateLanguage'], $container['useCases']['deleteLanguage']);
+            $container['useCases']['createLanguage'], $container['useCases']['updateLanguage'], $container['useCases']['deleteLanguage'],
+            $container['services']['languageUsage'] ?? null);
     }
 }

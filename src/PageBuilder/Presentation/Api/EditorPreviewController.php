@@ -92,7 +92,7 @@ final class EditorPreviewController
         $layout ??= $this->defaultLayout?->execute();
         $path = '/' . ltrim((string) ($page['slug'] ?? ''), '/');
         $context = RenderContext::forPage([...$page, 'layout_id' => $layout?->id], $path,
-            $this->settings?->get('site_language', 'es') ?? 'es', false);
+            (string) ($page['locale'] ?? '') ?: ($this->settings?->get('site_language', 'es') ?? 'es'), false);
         $assembled = $this->sitePage->page($root, $page, $context, $layout?->footerTree ?? []);
         $header = $assembled['header'];
         if ($header === null && $layout !== null && $layout->menuSlug && $this->navbar !== null) {
