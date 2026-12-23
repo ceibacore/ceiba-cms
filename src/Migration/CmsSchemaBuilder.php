@@ -98,6 +98,9 @@ final class CmsSchemaBuilder
 
     // ── Raw SQL accumulation ──────────────────────────────────────────────────
 
+    /** Name of a table with this installation's prefix, for statement(). */
+    public function table(string $table): string { return $this->prefix($table); }
+
     public function statement(string $sql): void
     {
         $this->log($sql);

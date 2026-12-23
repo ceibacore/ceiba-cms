@@ -231,13 +231,13 @@ final class MariaDbRevisionContractTest extends TestCase
 
     public function testAdministrativeSearchEscapesWildcardsOnMariaDb(): void
     {
-        $insert = self::$db->pdo()->prepare("INSERT INTO " . self::$prefix . "pages (id, title, slug, status, sort_order, created_at, updated_at)
-            VALUES (?, ?, ?, 'draft', 0, NOW(), NOW())");
-        $insert->execute(['like-1', 'Zeta 100% real', 'like-1']);
-        $insert->execute(['like-2', 'Zeta 1000 real', 'like-2']);
-        $insert->execute(['like-3', 'Zeta a_b', 'like-3']);
-        $insert->execute(['like-4', 'Zeta axb', 'like-4']);
-        $insert->execute(['like-5', "Zeta it's back\\slash!", 'like-5']);
+        $insert = self::$db->pdo()->prepare("INSERT INTO " . self::$prefix . "pages (id, title, slug, translation_group, status, sort_order, created_at, updated_at)
+            VALUES (?, ?, ?, ?, 'draft', 0, NOW(), NOW())");
+        $insert->execute(['like-1', 'Zeta 100% real', 'like-1', 'like-1']);
+        $insert->execute(['like-2', 'Zeta 1000 real', 'like-2', 'like-2']);
+        $insert->execute(['like-3', 'Zeta a_b', 'like-3', 'like-3']);
+        $insert->execute(['like-4', 'Zeta axb', 'like-4', 'like-4']);
+        $insert->execute(['like-5', "Zeta it's back\\slash!", 'like-5', 'like-5']);
         $list = new \CeibaCms\Page\Application\ListAdministrativePages(new CeibaDbPageRepository(self::$db));
         $ids = static fn (array $rows) => array_column($rows, 'id');
         self::assertSame(['like-1'], $ids($list->execute(null, '100%')));

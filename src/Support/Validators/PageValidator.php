@@ -9,6 +9,8 @@ use CeibaCms\Support\Exceptions\InvalidMenuException;
 class PageValidator
 {
     private const VALID_STATUSES = ['draft', 'published', 'archived'];
+    /** Segments separated by one slash: `blog/internet-sale`. */
+    private const SLUG = '~^[a-z0-9-]+(/[a-z0-9-]+)*$~iD';
 
     /**
      * Validates a metadata update. Content is versioned and is never accepted here.
@@ -24,8 +26,8 @@ class PageValidator
         if (array_key_exists('title', $data) && (!is_string($data['title']) || trim($data['title']) === '' || strlen($data['title']) > 255)) {
             throw new InvalidMenuException('Page title must be a non-empty string of at most 255 characters');
         }
-        if (array_key_exists('slug', $data) && (!is_string($data['slug']) || !preg_match('/^[a-z0-9-]+$/i', $data['slug']))) {
-            throw new InvalidMenuException('Page slug must contain only alphanumeric characters and hyphens');
+        if (array_key_exists('slug', $data) && (!is_string($data['slug']) || !preg_match(self::SLUG, $data['slug']))) {
+            throw new InvalidMenuException('Page slug must contain only alphanumeric characters, hyphens and single slashes');
         }
         if (array_key_exists('status', $data) && !in_array($data['status'], self::VALID_STATUSES, true)) {
             throw new InvalidMenuException('Invalid page status');
@@ -54,8 +56,8 @@ class PageValidator
         }
 
         // Slug debe ser alfanumérico con guiones
-        if (!preg_match('/^[a-z0-9-]+$/i', $data['slug'])) {
-            throw new InvalidMenuException('Page slug must contain only alphanumeric characters and hyphens');
+        if (!preg_match(self::SLUG, $data['slug'])) {
+            throw new InvalidMenuException('Page slug must contain only alphanumeric characters, hyphens and single slashes');
         }
 
         // Content es requerido
