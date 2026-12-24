@@ -59,7 +59,7 @@ final class SetOverride
             throw I18nException::unknownKey();
         }
         $layer = $this->catalogue->writableLayer();
-        if ($layer->publicOnly && !$this->catalogue->isPublic($module)) {
+        if ($layer->publicOnly && !$this->catalogue->isEditableByAcademy($module)) {
             throw I18nException::forbiddenScope();
         }
 

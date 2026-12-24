@@ -40,13 +40,23 @@ del CMS; si falta en un idioma, se usa su idioma base y después el predetermina
 
 El host implementa `Localization\Domain\LocalizationHost`, registra un `Localization` por request
 (`Localization::forContainer($host, $container)`) y pone `Support\Translation\TranslationServiceProvider` entre sus
-providers. Los módulos que un visitante puede leer se declaran en `publicModules()`; los demás exigen sesión.
+providers. Los módulos que un visitante puede leer se declaran en `publicModules()`; los demás exigen sesión. Una academia puede
+cambiar esos mismos módulos, salvo los que el host proteja con `Localization\Domain\ProtectsModules` (pago, consentimiento…).
 
 ```bash
 php vendor/ceibacore/ceiba-cms/bin/i18n check   # claves, parámetros e idiomas del proyecto (i18n.json)
 ```
 
 `bin/i18n types` escribe los tipos de las claves y baja el límite de textos fijos; nunca lo sube.
+`bin/i18n list <ruta>` dice en qué archivo y línea queda cada texto fijo.
+
+Con `fixed` en `i18n.json` se cuentan también los textos de scripts, Blade y PHP, no solo los de las plantillas Svelte:
+
+- `closed`: rutas terminadas; un solo texto fijo hace fallar el control.
+- `ignore`: rutas sin textos para personas, como los comandos de consola.
+- `allow`: textos iguales en todos los idiomas (marcas y siglas).
+
+Un caso suelto se marca con un comentario `i18n-ignore: motivo` en su línea o en la anterior.
 Si `i18n.json` tiene `pages`, escribe también qué módulos necesita cada página siguiendo sus imports, para no enviar los demás.
 
 ## Publicación de registros de módulos dinámicos

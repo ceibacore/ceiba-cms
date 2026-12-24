@@ -16,7 +16,7 @@ final class ListTranslations
         $rows = [];
         $editable = $this->catalogue->writableLayer();
         foreach ($this->catalogue->modules() as $module) {
-            if ($editable->publicOnly && !$this->catalogue->isPublic($module)) {
+            if ($editable->publicOnly && !$this->catalogue->isEditableByAcademy($module)) {
                 continue;
             }
             $original = $this->catalogue->original($locale, $module);
