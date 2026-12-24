@@ -64,4 +64,13 @@ return [
         'success' => 'Configuration changes have been saved.',
     ],
     'breadcrumb' => 'Settings',
+    'languages' => [
+        'title' => 'Site languages',
+        'default_help' => 'The language of the addresses without a prefix. If you change it, the public addresses of the pages change; the old ones redirect to the new ones.',
+        'missing' => 'If a page is not in the visitor\'s language',
+        'missing_help' => 'Each page can choose another option.',
+        'switcher' => 'Language switcher',
+        'switcher_auto' => 'Show it on pages with more than one language',
+        'switcher_off' => 'Do not show it',
+    ],
 ];

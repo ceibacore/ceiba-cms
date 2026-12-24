@@ -64,4 +64,13 @@ return [
         'success' => 'Los cambios en la configuración se han guardado.',
     ],
     'breadcrumb' => 'Configuración',
+    'languages' => [
+        'title' => 'Idiomas del sitio',
+        'default_help' => 'Es el idioma de las direcciones sin prefijo. Si lo cambias, las direcciones públicas de las páginas cambian; las antiguas redirigen a las nuevas.',
+        'missing' => 'Si una página no está en el idioma del visitante',
+        'missing_help' => 'Cada página puede elegir otra opción.',
+        'switcher' => 'Selector de idioma',
+        'switcher_auto' => 'Mostrar en las páginas con más de un idioma',
+        'switcher_off' => 'No mostrar',
+    ],
 ];

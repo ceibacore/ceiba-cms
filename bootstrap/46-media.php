@@ -29,7 +29,11 @@ $mediaApiController = new \CeibaCms\Media\Presentation\MediaApiController(
 $localMediaFiles    = str_starts_with($mediaPublicUrl, '/')
     ? ['prefix' => $mediaPublicUrl, 'storage' => $localMediaStorage, 'siteId' => $siteId] : null;
 // Public URLs of data sources (plan 07-D), read from the settings when a page is drawn.
-$contentRoutes      = new \CeibaCms\DataSource\Application\ContentRoutes($settingsRepository, $reservedPathChecker);
+$contentRoutes      = new \CeibaCms\DataSource\Application\ContentRoutes($settingsRepository, $reservedPathChecker, $pageAddressRules->isLanguagePath(...));
+$localizedSite      = new \CeibaCms\Page\Localized\LocalizedSite(
+    new \CeibaCms\Page\Localized\ResolvePageAddress($pageRepository, $pageRepository, $localization->directory, $settingsRepository),
+    $localization->directory, $localization->catalogue, $contentRoutes, $settingsRepository
+);
 $dynamicContent     = new \CeibaCms\DataSource\Application\DynamicContent($dataSources, log: static fn (string $m, array $c) => error_log('[cms:data] ' . $m . ' ' . json_encode($c)),
     routes: $contentRoutes);
 $pageAssembler      = new \CeibaCms\PageBuilder\Application\PageAssembler($bladeRenderer, $getSiteDesign, $customCode, $mediaResolver,

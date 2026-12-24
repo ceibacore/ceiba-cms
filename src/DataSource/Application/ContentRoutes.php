@@ -24,7 +24,9 @@ final class ContentRoutes
     /** @var array<string, array{prefix: string, search: bool}>|null */
     private ?array $routes = null;
 
-    public function __construct(private readonly SettingsRepositoryInterface $settings, private readonly ?ReservedPathChecker $reserved = null) {}
+    public function __construct(private readonly SettingsRepositoryInterface $settings, private readonly ?ReservedPathChecker $reserved = null,
+        /** @var (\Closure(string): bool)|null whether a prefix is a language of the site (`/en/…`) */
+        private readonly ?\Closure $isLanguage = null) {}
 
     /** @return array<string, array{prefix: string, search: bool}> source id => route */
     public function all(): array
@@ -87,6 +89,11 @@ final class ContentRoutes
     public function save(array $routes): void
     {
         $clean = self::normalise($routes, $this->reserved);
+        foreach ($clean as $source => $route) {
+            if ($this->isLanguage !== null && ($this->isLanguage)($route['prefix'])) {
+                throw new InvalidDataQuery('ROUTE_PREFIX', "{$source}.prefix", "The prefix '{$route['prefix']}' is the code of a language.");
+            }
+        }
         $this->settings->set(self::SETTING, json_encode($clean === [] ? new \stdClass() : $clean, JSON_UNESCAPED_SLASHES));
         $this->routes = $clean;
     }

@@ -10,6 +10,7 @@ use CeibaCms\Localization\Application\UpdateLanguage;
 use CeibaCms\Localization\Domain\Exception\I18nException;
 use CeibaCms\Localization\Domain\LocaleCode;
 use CeibaCms\Localization\Domain\Repository\LanguageRepositoryInterface;
+use CeibaCms\Page\Localized\LanguageUsage;
 
 /** POST, PATCH and DELETE of /api/i18n/locales. The host checks the permission before calling it. */
 final class LanguageApi
@@ -21,6 +22,7 @@ final class LanguageApi
         private readonly CreateLanguage $create,
         private readonly UpdateLanguage $update,
         private readonly DeleteLanguage $delete,
+        private readonly ?LanguageUsage $usage = null,
     ) {
     }
 
@@ -32,6 +34,7 @@ final class LanguageApi
             if (!LocaleCode::valid($code) || $this->languages->findByCode($code) !== null) {
                 throw I18nException::invalid('The code is not valid, or the language already exists.');
             }
+            $this->usage?->assertCodeIsFree($code);
             $this->create->execute(['code' => $code, ...self::fields($input, true)]);
             $this->touch();
 
@@ -52,6 +55,9 @@ final class LanguageApi
             if (($fields['is_default'] ?? 0) === 1) {
                 $fields['is_active'] = 1;
             }
+            if (($fields['is_active'] ?? 0) === 1 && (int) $language['is_active'] !== 1) {
+                $this->usage?->assertCodeIsFree($code);
+            }
             $this->update->execute((string) $language['id'], $fields);
             $this->touch();
 
@@ -66,6 +72,7 @@ final class LanguageApi
             if ((int) $language['is_default'] === 1) {
                 throw I18nException::invalid('The default language cannot be deleted.');
             }
+            $this->usage?->assertNoPages($code);
             $this->delete->execute((string) $language['id']);
             $this->touch();
 

@@ -26,8 +26,7 @@ $saveLogo         = new \CeibaCms\Menu\Application\SaveLogo($menuRepository);
 $getPageBySlug    = new \CeibaCms\Page\Application\GetPageBySlug($pageRepository);
 $getPageById      = new \CeibaCms\Page\Application\GetPageById($pageRepository);
 $treeNormalizer   = new \CeibaCms\PageBuilder\Domain\Service\TreeNormalizer();
-$updatePage       = new \CeibaCms\Page\Application\UpdatePage($pageRepository);
-// createPage and publishPage are versioned and are wired with the revision services below.
+// createPage, updatePage and publishPage need the languages or the revisions and are wired with the revision services below.
 $deletePage       = new \CeibaCms\Page\Application\DeletePage($pageRepository);
 $listPages        = new \CeibaCms\Page\Application\ListPages($pageRepository);
 

@@ -22,6 +22,7 @@ class CeibaDbPageRepositoryTest extends TestCase
         $id = UuidHelper::v4();
         $this->db->query('pages')->insert([
             'id'      => $id,
+            'translation_group' => $id,
             'title'   => 'Test Page',
             'slug'    => $slug,
             'content' => json_encode([]),
@@ -40,6 +41,7 @@ class CeibaDbPageRepositoryTest extends TestCase
         $id = UuidHelper::v4();
         $this->db->query('pages')->insert([
             'id'      => $id,
+            'translation_group' => $id,
             'title'   => 'Draft Page',
             'slug'    => $slug,
             'content' => json_encode([]),
@@ -92,6 +94,7 @@ class CeibaDbPageRepositoryTest extends TestCase
         $id = UuidHelper::v4();
         $this->db->query('pages')->insert([
             'id'         => $id,
+            'translation_group' => $id,
             'title'      => 'Page 1',
             'slug'       => $slug,
             'content'    => json_encode([]),

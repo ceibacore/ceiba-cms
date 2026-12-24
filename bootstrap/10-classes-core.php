@@ -31,6 +31,7 @@ require_once dirname(__DIR__) . '/src/Http/Controllers/BaseController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/MenuController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/PageController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/PageRenderController.php';
+require_once dirname(__DIR__) . '/src/Http/Controllers/PublicSiteController.php';
 require_once dirname(__DIR__) . '/src/Http/Controllers/CacheController.php';
 
 // ── Database Factories ───────────────────────────────────────────────────────
@@ -44,6 +45,20 @@ require_once dirname(__DIR__) . '/src/Menu/Domain/Repository/MenuRepositoryInter
 require_once dirname(__DIR__) . '/src/Menu/Domain/SafeMenuUrl.php';
 require_once dirname(__DIR__) . '/src/Page/Domain/Repository/PageRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Page/Domain/Repository/AdministrativePageReaderInterface.php';
+require_once dirname(__DIR__) . '/src/Page/Domain/Repository/PageVersionReader.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/MissingLocaleMode.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/InvalidPageVersion.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/PageAddressRules.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/VersionMap.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/PageAddress.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/ResolvePageAddress.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/LocalizedLinks.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/LanguageSwitcher.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/LocalizedSite.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/ManagePageVersions.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/ListPageGroups.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/PageSitemap.php';
+require_once dirname(__DIR__) . '/src/Page/Localized/LanguageUsage.php';
 require_once dirname(__DIR__) . '/src/Seo/Domain/Repository/SeoRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Media/Domain/Repository/MediaRepositoryInterface.php';
 require_once dirname(__DIR__) . '/src/Auth/Domain/Repository/UserRepositoryInterface.php';
@@ -111,6 +126,7 @@ require_once dirname(__DIR__) . '/src/Menu/Presentation/NotificationPresenter.ph
 
 // ── Infrastructure Adapters ──────────────────────────────────────────────────
 require_once dirname(__DIR__) . '/src/Menu/Infrastructure/CeibaDbMenuRepository.php';
+require_once dirname(__DIR__) . '/src/Page/Infrastructure/ReadsPageVersions.php';
 require_once dirname(__DIR__) . '/src/Page/Infrastructure/CeibaDbPageRepository.php';
 require_once dirname(__DIR__) . '/src/Seo/Infrastructure/CeibaDbSeoRepository.php';
 require_once dirname(__DIR__) . '/src/Media/Infrastructure/CeibaDbMediaRepository.php';

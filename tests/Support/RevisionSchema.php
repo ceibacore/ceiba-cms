@@ -24,11 +24,14 @@ final class RevisionSchema
         $p = $db->getPrefix();
         $pdo = $db->pdo();
         $pdo->exec('PRAGMA foreign_keys = ON');
-        $pdo->exec("CREATE TABLE {$p}pages (id TEXT PRIMARY KEY, title TEXT, slug TEXT UNIQUE, content TEXT,
+        $pdo->exec("CREATE TABLE {$p}pages (id TEXT PRIMARY KEY, title TEXT, slug TEXT, locale TEXT NOT NULL DEFAULT '',
+            translation_group TEXT NOT NULL DEFAULT '', missing_locale_mode TEXT, content TEXT,
             status TEXT NOT NULL DEFAULT 'draft', template TEXT, sort_order INTEGER NOT NULL DEFAULT 0,
             published_at TEXT, deleted_at TEXT, created_at TEXT, updated_at TEXT, layout_id TEXT, template_id TEXT,
             conditions TEXT, custom_css_with_session TEXT, custom_css_without_session TEXT,
-            custom_js_with_session TEXT, custom_js_without_session TEXT, kind TEXT NOT NULL DEFAULT 'page')");
+            custom_js_with_session TEXT, custom_js_without_session TEXT, kind TEXT NOT NULL DEFAULT 'page', UNIQUE(slug, locale))");
+        // Partial: rows inserted by hand in tests may leave the group empty; MySQL has the plain unique index.
+        $pdo->exec("CREATE UNIQUE INDEX {$p}uq_group_locale ON {$p}pages (translation_group, locale) WHERE translation_group <> ''");
         $pdo->exec("CREATE TABLE {$p}media (id TEXT PRIMARY KEY, disk TEXT, filename TEXT, path TEXT, mime_type TEXT, size INTEGER,
             width INTEGER, height INTEGER, alt_text TEXT, title TEXT, conversions TEXT, created_at TEXT, updated_at TEXT)");
         $pdo->exec("CREATE TABLE {$p}site_part_rules (part_id TEXT PRIMARY KEY REFERENCES {$p}pages(id) ON DELETE CASCADE,
