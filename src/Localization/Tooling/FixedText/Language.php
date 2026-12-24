@@ -11,7 +11,7 @@ final class Language
         . 'confirmar|continuar|correo|crear|curso|cursos|descargar|descargas?|editar|eliminar|enviad[oa]s?|enviando|enviar|errores|estado|'
         . 'fallid[oa]s?|fecha|gratis|guardad[oa]s?|guardando|guardar|inactiv[oa]s?|inicio|mes|nombre|nota|nuev[oa]s?|pagad[oa]s?|pago|pagos|'
         . 'pendientes?|producto|productos|rechazad[oa]s?|reembolsad[oa]s?|siguiente|suspendid[oa]s?|tod[oa]s|usuarios?|vencid[oa]s?|volver)\b/iu';
-    private const CODE = '/^[\w\-.\/:#@\[\]{}$,|*%?=&+()\\\\]+$/';
+    private const CODE = '/^[\w\-.\/:#@\[\]{}$,|*%?=&+()"\\\\]+$/';
 
     /** For text between tags: any word counts. */
     public static function visible(string $text): bool

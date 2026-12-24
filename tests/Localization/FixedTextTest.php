@@ -19,7 +19,7 @@ final class FixedTextTest extends TestCase
         yield 'strings of a component' => ['A.svelte', "<script>\nconst s = { paid: 'Pagado' };\n</script>\n<b>{ok ? 'Guardado' : __('a.b')}</b>", ['2 script Pagado', '4 script Guardado']];
         yield 'an apostrophe of the markup opens no string' => ['A.svelte', "<p>Don't</p>{x}<p>l'estado</p>", ["1 svelte Don't", "1 svelte l'estado"]];
         yield 'typescript' => ['a.ts', "// 'Cancelar la compra'\nconst url = 'https://x.y/el/pago'; alert(`Se envió a \${mail}`);", ['2 script Se envió a ${mail}']];
-        yield 'codes are not texts' => ['a.ts', "f('pago', 'curso.estado', 'btn btn-primary', 'el-GR', 'admin/usuarios')", []];
+        yield 'codes are not texts' => ['a.ts', "f('pago', 'curso.estado', 'btn btn-primary', 'el-GR', 'admin/usuarios', '[data-el=\"' + name, '[data-el=\"bar\"]')", []];
         yield 'blade' => ['a.blade.php', "<h1>Bienvenido</h1>\n@section('title', 'Crear una cuenta')\n<p>{{ \$x ?? 'Sin nombre' }} tu@correo.com</p>\n@if(f('(')) <i>{{ __('a.b') }}</i> @endif\n<script>alert('No se pudo guardar')</script>",
             ['1 blade Bienvenido', '2 blade Crear una cuenta', '3 blade Sin nombre', '3 blade … tu@correo.com', '5 blade No se pudo guardar']];
         yield 'php' => ['a.php', "<?php\n// 'No se pudo'\n\$m = 'No se pudo guardar';\n\$n = \"Hola, {\$x}: el pago falló\";\nthrow new E('Not found');", ['3 php No se pudo guardar', '4 php : el pago falló']];
