@@ -8,11 +8,13 @@ final class ProjectCheck
 {
     private readonly CatalogueChecker $catalogue;
     private readonly CodeScanner $code;
+    public readonly FixedTextCheck $fixed;
 
     public function __construct(private readonly ProjectConfig $config)
     {
         $this->catalogue = new CatalogueChecker($config);
         $this->code = new CodeScanner($config->code);
+        $this->fixed = new FixedTextCheck($config, $this->code);
     }
 
     /** @return list<string> problems; empty when the project is correct */
@@ -25,13 +27,8 @@ final class ProjectCheck
         if ($this->config->manifest !== null && @file_get_contents($this->config->manifest) !== $this->manifest()) {
             $problems[] = basename($this->config->manifest) . ': outdated; run "i18n types"';
         }
-        $limit = $this->baseline();
-        $fixed = array_sum($this->code->fixedTexts());
-        if ($limit !== null && $fixed > $limit) {
-            $problems[] = "Fixed texts went up from {$limit} to {$fixed}: use a key instead";
-        }
 
-        return $problems;
+        return [...$problems, ...$this->fixed->problems()];
     }
 
     /** @return list<string> */
@@ -75,7 +72,7 @@ final class ProjectCheck
         return json_encode($this->config->pages?->build(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
     }
 
-    /** Saves the types, the modules of every page and lowers the limit of fixed texts; it never raises it. */
+    /** Saves the types, the modules of every page and lowers the limits of fixed texts; it never raises them. @return int texts left */
     public function write(): int
     {
         if ($this->config->types !== null) {
@@ -84,20 +81,8 @@ final class ProjectCheck
         if ($this->config->manifest !== null) {
             file_put_contents($this->config->manifest, $this->manifest());
         }
-        $fixed = array_sum($this->code->fixedTexts());
-        $limit = min($fixed, $this->baseline() ?? $fixed);
-        if ($this->config->baseline !== null) {
-            file_put_contents($this->config->baseline, json_encode(['fixedTexts' => $limit], JSON_PRETTY_PRINT) . "\n");
-        }
 
-        return $limit;
-    }
-
-    private function baseline(): ?int
-    {
-        $data = $this->config->baseline === null ? null : json_decode((string) @file_get_contents($this->config->baseline), true);
-
-        return is_int($data['fixedTexts'] ?? null) ? $data['fixedTexts'] : null;
+        return array_sum($this->fixed->lower());
     }
 
     private function isDynamic(string $key): bool

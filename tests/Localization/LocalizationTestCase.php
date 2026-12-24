@@ -7,6 +7,7 @@ use CeibaCms\Localization\Application\LocaleDirectory;
 use CeibaCms\Localization\Domain\CatalogueCache;
 use CeibaCms\Localization\Domain\LocalizationHost;
 use CeibaCms\Localization\Domain\OverrideLayer;
+use CeibaCms\Localization\Domain\ProtectsModules;
 use CeibaCms\Localization\Infrastructure\CeibaDbLanguageRepository;
 use CeibaCms\Localization\Infrastructure\CeibaDbOverrideStore;
 use CeibaCms\Localization\Localization;
@@ -45,16 +46,16 @@ abstract class LocalizationTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob("{$this->lang}/*/*.php") ?: [] as $file) {
+        foreach ([...(glob("{$this->lang}/*/*.php") ?: []), ...(glob("{$this->lang}/*/*/*.php") ?: [])] as $file) {
             unlink($file);
         }
-        array_map('rmdir', [...(glob("{$this->lang}/*") ?: []), $this->lang]);
+        array_map('rmdir', [...(glob("{$this->lang}/*/*", GLOB_ONLYDIR) ?: []), ...(glob("{$this->lang}/*") ?: []), $this->lang]);
     }
 
     /** @param array<string, mixed> $lines */
     protected function file(string $locale, string $module, array $lines): void
     {
-        @mkdir("{$this->lang}/{$locale}", 0777, true);
+        @mkdir(dirname("{$this->lang}/{$locale}/{$module}"), 0777, true);
         file_put_contents("{$this->lang}/{$locale}/{$module}.php", '<?php return ' . var_export($lines, true) . ';');
     }
 
@@ -79,7 +80,7 @@ abstract class LocalizationTestCase extends TestCase
         if ($academy !== null) {
             $layers[] = new OverrideLayer("tenant:{$id}", static fn () => new CeibaDbOverrideStore($academy), true);
         }
-        $host = new class($this->lang, $layers, $this->cache) implements LocalizationHost {
+        $host = new class($this->lang, $layers, $this->cache) implements LocalizationHost, ProtectsModules {
             /** @param list<OverrideLayer> $layers */
             public function __construct(private string $lang, private array $layers, private CatalogueCache $cache)
             {
@@ -92,7 +93,12 @@ abstract class LocalizationTestCase extends TestCase
 
             public function publicModules(): array
             {
-                return ['common', 'store'];
+                return ['common', 'store', 'shop/*'];
+            }
+
+            public function protectedModules(): array
+            {
+                return ['shop/checkout'];
             }
 
             public function layers(): array

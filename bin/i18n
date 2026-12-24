@@ -8,6 +8,7 @@ declare(strict_types=1);
  *
  *   php vendor/ceibacore/ceiba-cms/bin/i18n check   fails when a text, a key or a parameter is wrong
  *   php vendor/ceibacore/ceiba-cms/bin/i18n types   writes the key types and lowers the limit of fixed texts
+ *   php vendor/ceibacore/ceiba-cms/bin/i18n list resources/js/pages/Admin   the fixed texts left under a path
  */
 
 use CeibaCms\Localization\Tooling\ProjectCheck;
@@ -21,13 +22,19 @@ foreach ([__DIR__ . '/../../../autoload.php', __DIR__ . '/../vendor/autoload.php
 }
 
 $command = $argv[1] ?? 'check';
-$file = $argv[2] ?? getcwd() . '/i18n.json';
-if (!in_array($command, ['check', 'types'], true) || !is_file($file)) {
-    fwrite(STDERR, "Usage: i18n check|types [i18n.json]\n");
+$path = $command === 'list' ? ($argv[2] ?? '') : '';
+$file = ($command === 'list' ? $argv[3] ?? null : $argv[2] ?? null) ?? getcwd() . '/i18n.json';
+if (!in_array($command, ['check', 'types', 'list'], true) || !is_file($file)) {
+    fwrite(STDERR, "Usage: i18n check|types [i18n.json]\n       i18n list path [i18n.json]\n");
     exit(2);
 }
 
 $check = new ProjectCheck(ProjectConfig::read($file));
+if ($command === 'list') {
+    $texts = $check->fixed->list(dirname((string) realpath($file)) . "/{$path}");
+    echo implode("\n", $texts), $texts === [] ? '' : "\n\n", count($texts), " fixed texts\n";
+    exit(0);
+}
 if ($command === 'types') {
     echo "Types written. Fixed texts allowed: {$check->write()}\n";
     exit(0);
