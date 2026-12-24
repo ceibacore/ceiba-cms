@@ -24,6 +24,8 @@ final class RenderContext
         public readonly bool $notFound = false,
         public readonly ?string $sourceId = null,
         public readonly string $content = 'page',
+        /** @var list<string> every published version of the page: a rule that names one applies to all */
+        public readonly array $versionIds = [],
     ) {
         $path = '/' . trim((string) parse_url($path, PHP_URL_PATH), '/');
         $this->path = $path;
@@ -32,7 +34,8 @@ final class RenderContext
     public static function forPage(array $page, string $path, string $locale, bool $hasSession, bool $isHome = false): self
     {
         return new self($path, isset($page['id']) ? (string) $page['id'] : null, $isHome,
-            isset($page['layout_id']) && $page['layout_id'] !== '' ? (string) $page['layout_id'] : null, $locale, $hasSession);
+            isset($page['layout_id']) && $page['layout_id'] !== '' ? (string) $page['layout_id'] : null, $locale, $hasSession,
+            versionIds: array_map('strval', $page['version_ids'] ?? []));
     }
 
     /** @param 'record'|'archive'|'search' $content */

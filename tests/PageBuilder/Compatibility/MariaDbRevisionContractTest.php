@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace CeibaCms\Tests\PageBuilder\Compatibility;
 
-use CeibaDB;
-use CeibaCms\Migration\CmsMigrationGenerator;
-use CeibaCms\Migration\CmsMigrationRunner;
 use CeibaCms\Migration\CmsSchemaBuilder;
 use CeibaCms\Migrations\Migration_20261107000000_CreatePageRevisionTables;
 use CeibaCms\Page\Application\CreatePage;
@@ -21,7 +18,6 @@ use CeibaCms\Page\Application\PurgePageRevisions;
 use CeibaCms\Page\Application\SavePageDraft;
 use CeibaCms\Page\Application\UnpublishPage;
 use CeibaCms\Page\Application\ReconcilePageContent;
-use CeibaCms\Page\Infrastructure\CeibaDbPageRepository;
 use CeibaCms\PageBuilder\Domain\Contract\PublicationEvent;
 use CeibaCms\PageBuilder\Domain\Contract\PublicationEventHandler;
 use CeibaCms\PageBuilder\Domain\Contract\RevisionArchive;
@@ -36,54 +32,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class MariaDbRevisionContractTest extends TestCase
 {
-    private static ?CeibaDB $db = null;
-    private static string $prefix = '';
-
-    public static function setUpBeforeClass(): void
-    {
-        if (!getenv('CMS_CONTRACT_DB_HOST')) {
-            return;
-        }
-        self::$prefix = 'ct_' . bin2hex(random_bytes(3)) . '_';
-        self::$db = CeibaDB::getInstance(self::config(self::$prefix));
-        (new CmsMigrationRunner(new CmsMigrationGenerator(dirname(__DIR__, 3) . '/migrations', self::$prefix), self::$db, self::$prefix))->up();
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        if (self::$db === null) {
-            return;
-        }
-        $pdo = self::$db->pdo();
-        $tables = $pdo->query("SHOW TABLES LIKE '" . self::$prefix . "%'")->fetchAll(\PDO::FETCH_COLUMN);
-        $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
-        foreach ($tables as $table) {
-            $pdo->exec("DROP TABLE `{$table}`");
-        }
-        $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
-    }
-
-    protected function setUp(): void
-    {
-        if (self::$db === null) {
-            self::markTestSkipped('Set CMS_CONTRACT_DB_* to run the MariaDB contract test');
-        }
-    }
-
-    public function testMigrationsCreateTheOperationalSchema(): void
-    {
-        $columns = static fn (string $table) => self::$db->pdo()->query(
-            "SELECT COLUMN_NAME, EXTRA, IS_NULLABLE FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . self::$prefix . $table . "'"
-        )->fetchAll(\PDO::FETCH_UNIQUE);
-        $outbox = $columns('page_publication_outbox');
-        self::assertStringContainsString('auto_increment', $outbox['sequence']['EXTRA']);
-        self::assertSame('NO', $outbox['attempts']['IS_NULLABLE']);
-        self::assertArrayHasKey('public_content_hash', $columns('page_revision_heads'));
-        self::assertSame('NO', $columns('page_revisions')['pinned']['IS_NULLABLE']);
-        self::assertStringContainsString('auto_increment', $columns('page_revision_audit')['id']['EXTRA']);
-        self::assertArrayHasKey('token_hash', $columns('page_preview_tokens'));
-    }
+    use MariaDbContractSchema;
 
     public function testFullLifecycleOnMariaDb(): void
     {
@@ -229,50 +178,11 @@ final class MariaDbRevisionContractTest extends TestCase
         self::assertNotNull((new \CeibaCms\Page\Application\PublishPage(self::$db, 'site-1', new PublishPageRevision(self::$db, 'site-1')))->execute('mdb-rb-2', 'publisher-1'));
     }
 
-    public function testAdministrativeSearchEscapesWildcardsOnMariaDb(): void
-    {
-        $insert = self::$db->pdo()->prepare("INSERT INTO " . self::$prefix . "pages (id, title, slug, status, sort_order, created_at, updated_at)
-            VALUES (?, ?, ?, 'draft', 0, NOW(), NOW())");
-        $insert->execute(['like-1', 'Zeta 100% real', 'like-1']);
-        $insert->execute(['like-2', 'Zeta 1000 real', 'like-2']);
-        $insert->execute(['like-3', 'Zeta a_b', 'like-3']);
-        $insert->execute(['like-4', 'Zeta axb', 'like-4']);
-        $insert->execute(['like-5', "Zeta it's back\\slash!", 'like-5']);
-        $list = new \CeibaCms\Page\Application\ListAdministrativePages(new CeibaDbPageRepository(self::$db));
-        $ids = static fn (array $rows) => array_column($rows, 'id');
-        self::assertSame(['like-1'], $ids($list->execute(null, '100%')));
-        self::assertSame(['like-3'], $ids($list->execute(null, 'a_b')));
-        self::assertSame(['like-5'], $ids($list->execute(null, 'back\\slash!')));
-        self::assertSame(['like-5'], $ids($list->execute(null, "it's")));
-    }
-
-    /** `group` and `key` are reserved words: the store must quote them on MariaDB. */
-    public function testChangedTextsAreStoredOncePerKeyOnMariaDb(): void
-    {
-        $p = self::$prefix;
-        self::$db->pdo()->exec("INSERT INTO {$p}languages (id, code, label, is_active, is_default, created_at, updated_at) VALUES ('lang-ct', 'ct', 'Contract', 1, 0, NOW(), NOW())");
-        $store = new \CeibaCms\Localization\Infrastructure\CeibaDbOverrideStore(self::$db);
-        $store->put('ct', 'cms/media', 'library.title', 'Uno', '7');
-        $store->put('ct', 'cms/media', 'library.title', 'Dos', '8');
-        $store->put('ct', 'common', 'actions.save', 'Guardar ya', null);
-        self::assertSame(['library.title' => 'Dos'], $store->messages('ct', 'cms/media'));
-        $store->reset('ct', 'cms/media', 'library.title');
-        self::assertSame([], $store->messages('ct', 'cms/media'));
-        self::assertSame(['actions.save' => 'Guardar ya'], $store->messages('ct', 'common'));
-    }
-
     private function page(string $id, string $content, string $status = 'published', ?FakeClock $clock = null): void
     {
         (new CreatePage(self::$db, 'site-1', clock: $clock))->execute(
             ['id' => $id, 'title' => 'Page ' . $id, 'slug' => $id, 'status' => $status, 'content' => json_decode($content, true)],
             'fixture',
         );
-    }
-
-    private static function config(string $prefix): array
-    {
-        return ['driver' => 'mysql', 'host' => getenv('CMS_CONTRACT_DB_HOST'), 'port' => (int) (getenv('CMS_CONTRACT_DB_PORT') ?: 3306),
-            'db' => getenv('CMS_CONTRACT_DB_NAME'), 'username' => getenv('CMS_CONTRACT_DB_USER'),
-            'password' => getenv('CMS_CONTRACT_DB_PASS'), 'prefix' => $prefix];
     }
 }

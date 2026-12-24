@@ -16,7 +16,7 @@ final class PublicPageResponses
             'description'    => $seo['meta_description'] ?? $page['meta_description'] ?? '',
             'slug'           => $page['slug']            ?? $slug,
             'canonical_url'  => $seo['canonical_url']    ?? null,
-            'robots'         => $seo['robots']           ?? 'index,follow',
+            'robots'         => $seo['robots']           ?? $page['robots']           ?? 'index,follow',
             'og_title'       => $seo['og_title']         ?? null,
             'og_description' => $seo['og_description']   ?? null,
             'og_image'       => $seo['og_image']         ?? null,
@@ -49,6 +49,15 @@ final class PublicPageResponses
                 header('Content-Type: text/html; charset=UTF-8');
                 echo '<h1>' . htmlspecialchars($fallback['message'] ?? 'Acceso Denegado') . '</h1>';
         }
+    }
+
+    /** Scheme and host of the request, for the canonical address and its alternates. */
+    public static function origin(): string
+    {
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $https = !in_array($_SERVER['HTTPS'] ?? '', ['', 'off'], true);
+
+        return ($https ? 'https://' : 'http://') . (preg_match('/^[a-z0-9.\-]+(:\d+)?$/iD', $host) ? $host : 'localhost');
     }
 
     public static function notFound(): void

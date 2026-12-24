@@ -18,11 +18,14 @@ $pageController = new PageController(
     $container['useCases']['deletePage'],
     $container['useCases']['publishPage'],
     static fn (): ?string => ($id = $container['auth']->id()) === null ? null : (string) $id,
+    $container['useCases']['managePageVersions'],
 );
 
 $router->get('/api/pages', fn() => $pageController->index(), 'page.index')->middleware('auth');
 $router->post('/api/pages', fn() => $pageController->store(), 'page.store')->middleware('auth', 'csrf');
 $router->get('/api/pages/{id}', fn($id) => $pageController->show($id), 'page.show')->middleware('auth');
+$router->get('/api/pages/{id}/versions', fn($id) => $pageController->versions($id), 'page.versions')->middleware('auth');
+$router->post('/api/pages/{id}/versions', fn($id) => $pageController->storeVersion($id), 'page.versions.store')->middleware('auth', 'csrf');
 $router->put('/api/pages/{id}', fn($id) => $pageController->update($id), 'page.update')->middleware('auth', 'csrf');
 $router->patch('/api/pages/{id}', fn($id) => $pageController->update($id), 'page.patch')->middleware('auth', 'csrf');
 $router->delete('/api/pages/{id}', fn($id) => $pageController->destroy($id), 'page.delete')->middleware('auth', 'csrf');

@@ -5,6 +5,7 @@ namespace CeibaCms\Page\Infrastructure;
 
 use CeibaCms\Page\Domain\Repository\AdministrativePageReaderInterface;
 use CeibaCms\Page\Domain\Repository\PageRepositoryInterface;
+use CeibaCms\Page\Domain\Repository\PageVersionReader;
 use CeibaDB;
 use CeibaCms\Support\Helpers\UuidHelper;
 
@@ -12,8 +13,10 @@ use CeibaCms\Support\Helpers\UuidHelper;
  * CeibaDB adapter — concrete implementation of PageRepositoryInterface.
  * Inject via constructor in your bootstrap.
  */
-final class CeibaDbPageRepository implements PageRepositoryInterface, AdministrativePageReaderInterface
+final class CeibaDbPageRepository implements PageRepositoryInterface, AdministrativePageReaderInterface, PageVersionReader
 {
+    use ReadsPageVersions;
+
     public function __construct(private readonly \CeibaDB $db) {}
 
     public function findBySlug(string $slug): ?array
@@ -75,6 +78,8 @@ final class CeibaDbPageRepository implements PageRepositoryInterface, Administra
         
         $id = UuidHelper::v4();
         $data['id'] = $id;
+        $data['translation_group'] ??= $id;
+        $data['locale'] ??= ($data['kind'] ?? 'page') === 'page' ? 'es' : '';
         $this->db->query('pages')->insert($data);
         return $id;
     }

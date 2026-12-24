@@ -10,6 +10,8 @@ use CeibaCms\PageBuilder\Domain\Document\DocumentEnvelope;
 use CeibaCms\PageBuilder\Domain\Document\DocumentMigrator;
 use CeibaCms\PageBuilder\Domain\Service\TreeNormalizer;
 use CeibaCms\PageBuilder\Infrastructure\SystemClock;
+use CeibaCms\Page\Localized\MissingLocaleMode;
+use CeibaCms\Page\Localized\PageAddressRules;
 use CeibaCms\Support\Helpers\UuidHelper;
 
 /**
@@ -20,7 +22,7 @@ use CeibaCms\Support\Helpers\UuidHelper;
 final class CreatePage
 {
     private const STATUSES = ['draft', 'published', 'archived'];
-    private const RESERVED = ['id', 'content', 'published_at'];
+    private const RESERVED = ['id', 'content', 'published_at', 'translation_group'];
     private const ID_PATTERN = '/^[A-Za-z0-9-]{1,36}$/D';
 
     private readonly Clock $clock;
@@ -32,6 +34,8 @@ final class CreatePage
         private readonly TreeNormalizer $normalizer = new TreeNormalizer(),
         private readonly DocumentMigrator $migrator = new DocumentMigrator(),
         ?Clock $clock = null,
+        /** Languages and addresses of the site; without it (tests, tools) a page is Spanish unless it says otherwise. */
+        private readonly ?PageAddressRules $rules = null,
     ) {
         if (trim($siteId) === '') {
             throw new InvalidArgumentException('A site ID is required to create pages');
@@ -40,8 +44,11 @@ final class CreatePage
         $this->audit = new PageRevisionAuditLog($db, $siteId, $this->clock);
     }
 
-    /** @param array<string, mixed> $data Page metadata plus optional 'content' (editor tree or HTML). */
-    public function execute(array $data, ?string $actorId = null): string
+    /**
+     * @param array<string, mixed> $data Page metadata plus optional 'content' (editor tree or HTML) and 'locale'.
+     * @param string|null $group Translation group, only from ManagePageVersions: a client never chooses it.
+     */
+    public function execute(array $data, ?string $actorId = null, ?string $group = null): string
     {
         $status = $data['status'] ?? 'draft';
         if (!in_array($status, self::STATUSES, true)) {
@@ -67,6 +74,8 @@ final class CreatePage
         $row = array_diff_key($data, array_flip(self::RESERVED));
         $row['id'] = $pageId;
         $row['status'] = $status;
+        $row['translation_group'] = $group ?? $pageId;
+        $row['locale'] = $this->locale($data);
         $row['content'] = $publicContent;
         $row['published_at'] = $status === 'published' ? $now : null;
         $row['created_at'] ??= $now;
@@ -75,6 +84,9 @@ final class CreatePage
         $create = function () use ($row, $pageId, $status, $documentJson, $publicContent, $now, $actorId): string {
             $prefix = $this->db->getPrefix();
             $pdo = $this->db->pdo();
+            if ($row['locale'] !== '') {
+                $this->rules?->assertAddress((string) ($row['slug'] ?? ''), $row['locale']);
+            }
             $this->db->query('pages')->insert($row);
             $revisionId = UuidHelper::v4();
             $pdo->prepare("INSERT INTO {$prefix}page_revisions
@@ -98,5 +110,22 @@ final class CreatePage
             return $pageId;
         };
         return $this->db->pdo()->inTransaction() ? $create() : $this->db->transaction($create);
+    }
+
+    /** Site parts have no language; a page takes the site's default one unless another active one is given. @param array<string, mixed> $data */
+    private function locale(array $data): string
+    {
+        if (($data['missing_locale_mode'] ?? null) !== null && !MissingLocaleMode::valid($data['missing_locale_mode'])) {
+            throw new InvalidArgumentException('Invalid missing language mode');
+        }
+        if (($data['kind'] ?? 'page') !== 'page') {
+            return '';
+        }
+        $locale = $data['locale'] ?? null;
+        if ($locale === null || $locale === '') {
+            return $this->rules?->defaultLocale() ?? 'es';
+        }
+
+        return $this->rules === null ? (string) $locale : $this->rules->assertLocale($locale);
     }
 }

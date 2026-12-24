@@ -52,6 +52,12 @@ return [
         'unsafe_url' => 'The link must start with https://, http://, mailto:, tel:, / or #.',
     ],
     'page' => [
+        'address_taken' => 'Another page already uses this address in this language.',
+        'address_is_language' => 'The address cannot start with a language code, such as "en" or "es".',
+        'locale_unknown' => 'Choose one of the active languages of the site.',
+        'version_exists' => 'The page already has a version in that language.',
+        'version_created' => 'Version created as a draft. Translate it and publish it when it is ready.',
+        'language_saved' => 'Page language saved.',
         'created' => 'Page created.',
         'not_found' => 'Page not found.',
         'updated' => 'Page saved.',

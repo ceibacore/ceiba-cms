@@ -34,6 +34,9 @@ return [
     ],
     'services' => [
         'localization'       => $localization,
+        'localizedSite'      => $localizedSite,
+        'pageSitemap'        => new \CeibaCms\Page\Localized\PageSitemap($pageRepository, $localization->directory),
+        'languageUsage'      => new \CeibaCms\Page\Localized\LanguageUsage($db, $contentRoutes),
         'pageAssembler'        => $pageAssembler,
         'assembleSitePage'     => $assembleSitePage,
         'assembleContentPage'  => $assembleContentPage,
@@ -123,6 +126,8 @@ return [
         'createPage'       => $createPage,
         'updatePage'       => $updatePage,
         'publishPage'      => $publishPage,
+        'managePageVersions' => $managePageVersions,
+        'listPageGroups'   => new \CeibaCms\Page\Localized\ListPageGroups($db, $localization->directory),
         'deletePage'       => $deletePage,
         'listPages'        => $listPages,
         'listAdministrativePages' => new \CeibaCms\Page\Application\ListAdministrativePages($pageRepository),

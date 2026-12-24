@@ -11,7 +11,7 @@ final class RuleContextMatrix
 
     /**
      * @param list<SitePart> $parts
-     * @param list<array{path: string, pageId: string, layoutId: ?string, isHome: bool}> $pages
+     * @param list<array{path: string, pageId: string, layoutId: ?string, isHome: bool, versionIds?: list<string>}> $pages
      * @return iterable<RenderContext>
      */
     public static function generate(array $parts, array $pages): iterable
@@ -19,7 +19,7 @@ final class RuleContextMatrix
         [$paths, $layouts, $routes, $locales, $sources] = self::dimensions($parts);
         $count = 0;
         foreach ($pages as $page) {
-            foreach (self::variants($page['path'], $page['pageId'], $page['layoutId'], $page['isHome'], false, $routes, $locales) as $context) {
+            foreach (self::variants($page['path'], $page['pageId'], $page['layoutId'], $page['isHome'], false, $routes, $locales, $page['versionIds'] ?? []) as $context) {
                 if (++$count > self::MAX_CONTEXTS) {
                     throw new \LengthException('Too many contexts to validate safely');
                 }
@@ -101,10 +101,10 @@ final class RuleContextMatrix
     }
 
     private static function variants(string $path, ?string $pageId, ?string $layoutId, bool $isHome, bool $notFound,
-        array $routes, array $locales): iterable
+        array $routes, array $locales, array $versionIds = []): iterable
     {
         foreach ($routes as $route) foreach ($locales as $locale) foreach ([false, true] as $session) {
-            yield new RenderContext($path, $pageId, $isHome, $layoutId, $locale, $session, $route, $notFound);
+            yield new RenderContext($path, $pageId, $isHome, $layoutId, $locale, $session, $route, $notFound, versionIds: $versionIds);
         }
     }
 }

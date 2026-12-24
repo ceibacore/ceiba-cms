@@ -46,6 +46,11 @@ final class I18nException extends \DomainException
         return new self('I18N_MARKUP', 422, 'A text cannot contain HTML.');
     }
 
+    public static function localeInUse(string $message): self
+    {
+        return new self('I18N_LOCALE_IN_USE', 409, $message);
+    }
+
     public static function invalid(string $message): self
     {
         return new self('I18N_INVALID', 422, $message);
