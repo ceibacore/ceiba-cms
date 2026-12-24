@@ -7,6 +7,7 @@ use CeibaCms\Localization\Domain\Exception\I18nException;
 use CeibaCms\Localization\Domain\LocaleCode;
 use CeibaCms\Localization\Domain\LocalizationHost;
 use CeibaCms\Localization\Domain\OverrideLayer;
+use CeibaCms\Localization\Domain\ProtectsModules;
 use CeibaCms\Localization\Infrastructure\FileCatalogueSource;
 
 /**
@@ -34,8 +35,21 @@ final class Catalogue
 
     public function isPublic(string $module): bool
     {
-        foreach ($this->host->publicModules() as $public) {
-            if ($public === $module || (str_ends_with($public, '*') && str_starts_with($module, substr($public, 0, -1)))) {
+        return self::matches($module, $this->host->publicModules());
+    }
+
+    /** An academy changes public modules, except the ones the host protects. */
+    public function isEditableByAcademy(string $module): bool
+    {
+        return $this->isPublic($module)
+            && !($this->host instanceof ProtectsModules && self::matches($module, $this->host->protectedModules()));
+    }
+
+    /** @param list<string> $patterns */
+    private static function matches(string $module, array $patterns): bool
+    {
+        foreach ($patterns as $pattern) {
+            if ($pattern === $module || (str_ends_with($pattern, '*') && str_starts_with($module, substr($pattern, 0, -1)))) {
                 return true;
             }
         }
@@ -106,7 +120,7 @@ final class Catalogue
             return [];
         }
 
-        return array_values(array_filter($layers, fn (OverrideLayer $l): bool => !$l->publicOnly || $this->isPublic($module)));
+        return array_values(array_filter($layers, fn (OverrideLayer $l): bool => !$l->publicOnly || $this->isEditableByAcademy($module)));
     }
 
     /** Where a change is saved: the strongest layer, even when it does not apply to the module (the caller rejects it). */

@@ -54,6 +54,24 @@ final class CatalogueTest extends LocalizationTestCase
         $this->expectReason('I18N_SCOPE_FORBIDDEN', fn () => $this->request($platform, $a)->setOverride->put('es', 'panel.title', 'Mío'));
     }
 
+    /** FEAT-028 AC-SEC-03: a visitor reads the checkout, but its academy does not rewrite it. */
+    public function testAnAcademyCannotChangeAProtectedPublicModule(): void
+    {
+        $this->file('es', 'shop/checkout', ['pay' => 'Pagar']);
+        $this->file('es', 'shop/cart', ['title' => 'Carrito']);
+        [$platform, $a] = [$this->database(), $this->database()];
+        $a->query('translations')->insert(['id' => 'x', 'language_id' => 'id-es', 'group' => 'shop/checkout', 'key' => 'pay', 'value' => 'Gratis']);
+        $request = $this->request($platform, $a);
+        self::assertTrue($request->catalogue->isPublic('shop/checkout'));
+        self::assertSame('Pagar', $request->catalogue->messages('es', 'shop/checkout')['pay']);
+        self::assertNotContains('shop/checkout', array_column($request->listTranslations->execute('es'), 'group'));
+        $this->expectReason('I18N_SCOPE_FORBIDDEN', fn () => $this->request($platform, $a)->setOverride->put('es', 'shop/checkout.pay', 'Gratis'));
+        $request->setOverride->put('es', 'shop/cart.title', 'Cesta');
+        self::assertSame('Cesta', $this->request($platform, $a)->catalogue->messages('es', 'shop/cart')['title']);
+        $this->request($platform)->setOverride->put('es', 'shop/checkout.pay', 'Pagar ahora');
+        self::assertSame('Pagar ahora', $this->request($platform, $a)->catalogue->messages('es', 'shop/checkout')['pay']);
+    }
+
     public function testAMissingTextComesFromTheBaseLanguageAndThenTheDefaultOne(): void
     {
         $catalogue = $this->request($this->database())->catalogue;
