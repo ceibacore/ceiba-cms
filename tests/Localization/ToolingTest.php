@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace CeibaCms\Tests\Localization;
 
-use CeibaCms\Localization\Tooling\CodeScanner;
+use CeibaCms\Localization\Tooling\FixedText\Finder;
 use CeibaCms\Localization\Tooling\PageModuleMap;
 use CeibaCms\Localization\Tooling\ProjectCheck;
 use CeibaCms\Localization\Tooling\ProjectConfig;
@@ -73,7 +73,7 @@ final class ToolingTest extends TestCase
 
     public function testExpressionsAndScriptsAreNotFixedTexts(): void
     {
-        self::assertSame(0, CodeScanner::countFixed("<script>x = 'Hola'</script><b>{__('a.b')}</b><i>{x ? { a: 'Uno' }.a : ''}</i> <u>·</u>"));
+        self::assertSame([], array_filter(Finder::find('A.svelte', "<script>x = 'Hola'</script><b>{__('a.b')}</b><i>{x ? { a: 'Uno' }.a : ''}</i> <u>·</u>"), static fn (array $t): bool => $t['kind'] === 'svelte'));
     }
 
     public function testEachPageGetsTheModulesOfItsImports(): void
